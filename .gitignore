@@ -33,3 +33,7 @@ pipeline/terms_todo.csv
 
 # 測試覆蓋率
 coverage/
+
+# Python 快取（py_compile 檢查殘留）
+__pycache__/
+*.pyc
