@@ -6,6 +6,7 @@ import { useViewerStore } from '../state/viewerStore';
 import { ModelFile } from './ModelFile';
 import { CameraRig } from './CameraRig';
 import { ScenePointerContext, type ScenePointerState } from './sceneEvents';
+import { applyClipState } from './clipping';
 import { ViewButtons } from '../ui/ViewButtons';
 import { LoadingOverlay } from '../ui/LoadingOverlay';
 import { InfoPanel } from '../ui/InfoPanel';
@@ -18,6 +19,15 @@ function SceneLights() {
       <directionalLight position={[-3, 1.5, -3.5]} intensity={0.5} color="#9fc3cf" />
     </>
   );
+}
+
+/** FR-11：把 store 的剖面狀態同步到共用裁切平面（常數位移，不重編著色器） */
+function ClipSync() {
+  const clip = useViewerStore((s) => s.clip);
+  useEffect(() => {
+    applyClipState(clip);
+  }, [clip]);
+  return null;
 }
 
 /** glb 載入失敗時回報到 store */
@@ -68,6 +78,9 @@ export function Viewer() {
         camera={{ position: [0.55, 1.3, 2.6], fov: 42, near: 0.05, far: 40 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.localClippingEnabled = true; // FR-11：材質級裁切平面
+        }}
       >
         <ScenePointerContext.Provider value={pointerState}>
           <SceneLights />
@@ -90,6 +103,7 @@ export function Viewer() {
             panSpeed={0.85}
           />
           <CameraRig />
+          <ClipSync />
         </ScenePointerContext.Provider>
       </Canvas>
       <ViewButtons />

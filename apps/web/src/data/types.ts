@@ -70,3 +70,14 @@ export interface Box3Like {
   center: [number, number, number];
   radius: number;
 }
+
+/** 剖面平面（FR-11）：矢狀＝左右切、冠狀＝前後切、水平＝上下切 */
+export type ClipPlaneId = 'sagittal' | 'coronal' | 'axial';
+
+export interface ClipPlaneState {
+  on: boolean;
+  /** 平面位置（公尺；0＝身體中線） */
+  pos: number;
+}
+
+export type ClipState = Record<ClipPlaneId, ClipPlaneState>;

@@ -5,6 +5,7 @@ import { Viewer } from '../scene/Viewer';
 import { SearchBox } from '../ui/SearchBox';
 import { RegionTree } from '../ui/RegionTree';
 import { LayerControls } from '../ui/LayerControls';
+import { ClipPanel } from '../ui/ClipPanel';
 import { AboutPanel } from '../ui/AboutPanel';
 import { zhTW } from '../i18n/zh-TW';
 
@@ -53,6 +54,7 @@ export default function App() {
 
       <aside className="panel panel-right" aria-label={zhTW.layers.opacity}>
         <LayerControls />
+        <ClipPanel />
       </aside>
 
       <footer className="bottombar">

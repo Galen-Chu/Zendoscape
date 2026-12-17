@@ -2,7 +2,15 @@
 import { create } from 'zustand';
 import { filesForRegion, filesForUiLayer, loadAppData } from '../data/appData';
 import { computeIsolateSet } from '../data/visibility';
-import type { Box3Like, Manifest, Structure, UiLayer } from '../data/types';
+import type {
+  Box3Like,
+  ClipPlaneId,
+  ClipPlaneState,
+  ClipState,
+  Manifest,
+  Structure,
+  UiLayer,
+} from '../data/types';
 
 export type ViewName = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
 export type ViewerMode = 'normal' | 'focus' | 'isolate';
@@ -30,6 +38,10 @@ export interface ViewerState {
   layerVisible: Record<UiLayer, boolean>;
   layerOpacity: Record<UiLayer, number>;
 
+  // 進階透視（FR-10 X 光、FR-11 剖面）
+  xrayEnabled: boolean;
+  clip: ClipState;
+
   // 篩選與選取（FR-04～FR-09）
   sideFilter: SideFilter;
   selectedId: string | null;
@@ -50,6 +62,8 @@ export interface ViewerState {
   init: () => Promise<void>;
   setLayerVisible: (layer: UiLayer, visible: boolean) => void;
   setLayerOpacity: (layer: UiLayer, opacity: number) => void;
+  setXRay: (on: boolean) => void;
+  setClipPlane: (id: ClipPlaneId, patch: Partial<ClipPlaneState>) => void;
   setSideFilter: (filter: SideFilter) => void;
   selectStructure: (id: string) => void;
   clearSelection: () => void;
@@ -67,7 +81,13 @@ export interface ViewerState {
   setError: (message: string | null) => void;
 }
 
-const DEFAULT_OPACITY: Record<UiLayer, number> = { bone: 1, muscle: 0.55, fascia_nerve: 0.3 };
+const DEFAULT_OPACITY: Record<UiLayer, number> = { bone: 1, muscle: 0.55, fascia_nerve: 0.5 };
+
+const DEFAULT_CLIP: ClipState = {
+  sagittal: { on: false, pos: 0 },
+  coronal: { on: false, pos: 0 },
+  axial: { on: false, pos: 0 },
+};
 
 let cameraNonce = 0;
 
@@ -80,6 +100,9 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
 
   layerVisible: { bone: true, muscle: true, fascia_nerve: false },
   layerOpacity: { ...DEFAULT_OPACITY },
+
+  xrayEnabled: false,
+  clip: DEFAULT_CLIP,
 
   sideFilter: 'both',
   selectedId: null,
@@ -125,6 +148,11 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
     const clamped = Math.min(1, Math.max(0, opacity));
     set((s) => ({ layerOpacity: { ...s.layerOpacity, [layer]: clamped } }));
   },
+
+  setXRay: (on) => set({ xrayEnabled: on }),
+
+  setClipPlane: (id, patch) =>
+    set((s) => ({ clip: { ...s.clip, [id]: { ...s.clip[id], ...patch } } })),
 
   setSideFilter: (filter) => set({ sideFilter: filter }),
 

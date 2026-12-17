@@ -96,6 +96,8 @@ body {
 .viewer {
   position: absolute;
   inset: 0;
+  /* 3D 視窗固定深色底（不隨淺色主題變白）：X 光邊緣光（FR-10）與剖面（FR-11）在深底才清楚 */
+  background: radial-gradient(1200px 800px at 60% 40%, #12242e 0%, #0c161c 62%);
 }
 
 .bottombar {
@@ -512,6 +514,62 @@ input[type='range']::-moz-range-thumb {
   color: var(--muted);
   font-size: 12.5px;
   margin: 4px 2px;
+}
+
+/* ---------- X 光模式卡（FR-10） ---------- */
+.xray-desc {
+  margin: 8px 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- 剖面切割（FR-11） ---------- */
+.clip-panel {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clip-title {
+  margin: 0;
+  font-size: 15px;
+  cursor: help;
+}
+
+.clip-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.clip-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.clip-on .clip-toggle,
+.clip-on .clip-toggle span {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.clip-row input[type='range'] {
+  height: 24px;
+}
+
+.clip-row input[type='range']:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* ---------- 資訊面板 ---------- */

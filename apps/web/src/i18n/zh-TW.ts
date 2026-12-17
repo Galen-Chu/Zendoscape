@@ -15,6 +15,18 @@ export const zhTW = {
     opacity: '不透明度',
     opacityValue: (v: number) => `${Math.round(v * 100)}%`,
   },
+  xray: {
+    title: 'X 光模式',
+    desc: '邊緣明亮、中心透視；可與各層透明度滑桿並用',
+  },
+  clip: {
+    title: '剖面切割',
+    sagittal: '矢狀面',
+    coronal: '冠狀面',
+    axial: '水平面',
+    position: '切面位置',
+    hint: '沿平面切開身體；滑桿調整切面位置',
+  },
   views: {
     front: '前',
     back: '後',
