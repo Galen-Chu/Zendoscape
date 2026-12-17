@@ -1,0 +1,154 @@
+/** Zustand store 核心邏輯（AGENTS.md：store 必須有單元測試） */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { useViewerStore } from '../src/state/viewerStore';
+import type { Manifest, StructuresDoc } from '../src/data/types';
+
+const repoRoot = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
+const doc = JSON.parse(
+  readFileSync(join(repoRoot, 'data', 'structures.json'), 'utf8'),
+) as StructuresDoc;
+const manifest = JSON.parse(
+  readFileSync(join(repoRoot, 'assets', 'models', 'manifest.json'), 'utf8'),
+) as Manifest;
+
+function stubFetch() {
+  const urls: Record<string, unknown> = {
+    '/data/structures.json': doc,
+    '/assets/models/manifest.json': manifest,
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: url in urls,
+      status: url in urls ? 200 : 404,
+      json: async () => {
+        if (!(url in urls)) throw new Error('404');
+        return urls[url];
+      },
+    })),
+  );
+}
+
+const freshState = () => {
+  useViewerStore.setState({
+    dataVersion: '',
+    manifest: null,
+    structures: [],
+    byId: {},
+    boxes: {},
+    layerVisible: { bone: true, muscle: true, fascia_nerve: false },
+    layerOpacity: { bone: 1, muscle: 0.55, fascia_nerve: 0.3 },
+    sideFilter: 'both',
+    selectedId: null,
+    mode: 'normal',
+    isolateSet: new Set<string>(),
+    focusRegion: null,
+    requestedFiles: [],
+    loadedFiles: [],
+    loading: null,
+    error: null,
+    cameraCmd: null,
+  });
+};
+
+describe('viewerStore', () => {
+  beforeEach(() => {
+    freshState();
+    stubFetch();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('init：載入資料並請求全身骨骼＋肌肉檔案', async () => {
+    await useViewerStore.getState().init();
+    const s = useViewerStore.getState();
+    expect(s.structures.length).toBeGreaterThan(0);
+    expect(s.manifest?.version).toBe(manifest.version);
+    const boneMuscle = manifest.files
+      .filter((f) => f.layer === 'bone' || f.layer === 'muscle')
+      .map((f) => f.path);
+    expect(s.requestedFiles.sort()).toEqual([...boneMuscle].sort());
+    expect(s.loading).not.toBeNull();
+  });
+
+  it('init 失敗會設定 error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) })),
+    );
+    await useViewerStore.getState().init();
+    expect(useViewerStore.getState().error).toBeTruthy();
+  });
+
+  it('setLayerOpacity 夾在 0–1', () => {
+    useViewerStore.getState().setLayerOpacity('muscle', 1.7);
+    expect(useViewerStore.getState().layerOpacity.muscle).toBe(1);
+    useViewerStore.getState().setLayerOpacity('muscle', -0.2);
+    expect(useViewerStore.getState().layerOpacity.muscle).toBe(0);
+  });
+
+  it('selectStructure：進入聚焦模式並建立隔離集合；再點一次解除', () => {
+    const iliopsoas = doc.structures.find((s) => s.name_zh === '髂腰肌');
+    expect(iliopsoas).toBeTruthy();
+    useViewerStore.setState({
+      structures: doc.structures,
+      byId: Object.fromEntries(doc.structures.map((x) => [x.id, x])),
+    });
+    useViewerStore.getState().selectStructure(iliopsoas!.id);
+    let s = useViewerStore.getState();
+    expect(s.mode).toBe('focus');
+    expect(s.selectedId).toBe(iliopsoas!.id);
+    expect(s.isolateSet.size).toBeGreaterThan(1); // 含相鄰結構
+    useViewerStore.getState().selectStructure(iliopsoas!.id);
+    s = useViewerStore.getState();
+    expect(s.selectedId).toBeNull();
+    expect(s.mode).toBe('normal');
+  });
+
+  it('setMode(isolate) 需要先有選取', () => {
+    useViewerStore.getState().setMode('isolate');
+    expect(useViewerStore.getState().mode).toBe('normal');
+  });
+
+  it('ensureFiles 不重複；markFileLoaded 全部完成後清掉 loading', async () => {
+    await useViewerStore.getState().init();
+    const before = useViewerStore.getState().requestedFiles.length;
+    useViewerStore.getState().ensureFiles(['trunk_bone.glb']);
+    expect(useViewerStore.getState().requestedFiles.length).toBe(before);
+    for (const p of useViewerStore.getState().requestedFiles) {
+      useViewerStore.getState().markFileLoaded(p);
+    }
+    expect(useViewerStore.getState().loading).toBeNull();
+    useViewerStore.getState().markFileLoaded('trunk_bone.glb'); // 重複標記無副作用
+    expect(
+      useViewerStore.getState().loadedFiles.filter((p) => p === 'trunk_bone.glb'),
+    ).toHaveLength(1);
+  });
+
+  it('focusRegionPath：設定區域並發出對焦指令（有 boxes 時）', async () => {
+    await useViewerStore.getState().init();
+    const lowerId = doc.structures.find((st) => st.region.startsWith('lower_limb'))!.id;
+    useViewerStore.setState({
+      boxes: { [lowerId]: { center: [0, 1, 0], radius: 0.5 } },
+    });
+    useViewerStore.getState().focusRegionPath('lower_limb');
+    const s = useViewerStore.getState();
+    expect(s.focusRegion).toBe('lower_limb');
+    expect(s.cameraCmd?.kind).toBe('focus');
+  });
+
+  it('requestView 發出視角指令且 nonce 遞增', () => {
+    useViewerStore.getState().requestView('front');
+    const n1 = useViewerStore.getState().cameraCmd?.nonce;
+    useViewerStore.getState().requestView('back');
+    const cmd = useViewerStore.getState().cameraCmd;
+    expect(cmd?.kind).toBe('view');
+    if (cmd?.kind === 'view') expect(cmd.view).toBe('back');
+    expect(cmd?.nonce).toBeGreaterThan(n1!);
+  });
+});

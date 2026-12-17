@@ -1,0 +1,115 @@
+/** 單一 glb 檔的載入、包圍球註冊、材質指定與顯示狀態套用 */
+import { useEffect } from 'react';
+import * as THREE from 'three';
+import { useGLTF } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
+import { useShallow } from 'zustand/react/shallow';
+import { appearanceOf, type VisibilityInput } from '../data/visibility';
+import { LAYER_RENDER_ORDER, type Box3Like } from '../data/types';
+import { useViewerStore } from '../state/viewerStore';
+import { makeLayerMaterial, MODEL_BASE_URL } from './constants';
+import { PICK_TOLERANCE_PX, useScenePointer } from './sceneEvents';
+
+// Draco 解碼器放在本機（vite 插件由 three 套件複製），離線可用（NFR-05）。
+// useGLTF 的第二個參數直接傳解碼器路徑字串，不使用預設 CDN。
+export function useModelGltf(path: string) {
+  return useGLTF(`${MODEL_BASE_URL}/${path}`, '/draco/gltf/');
+}
+
+export function ModelFile({ path }: { path: string }) {
+  const gltf = useModelGltf(path);
+  const { downAt } = useScenePointer();
+  const selectStructure = useViewerStore((s) => s.selectStructure);
+
+  // 註冊包圍球（相機對焦用）＋為每個結構建立依層材質；完成後標記檔案已載入
+  useEffect(() => {
+    gltf.scene.updateMatrixWorld(true);
+    const boxes: Array<[string, Box3Like]> = [];
+    gltf.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.name) return;
+      const structure = useViewerStore.getState().byId[mesh.name];
+      if (!structure) return;
+      mesh.material = makeLayerMaterial(structure.layer);
+      const worldBox = new THREE.Box3().setFromObject(mesh);
+      boxes.push([mesh.name, box3ToSphere(worldBox)]);
+    });
+    const store = useViewerStore.getState();
+    for (const [id, box] of boxes) store.setBox(id, box);
+    store.markFileLoaded(path);
+  }, [gltf, path]);
+
+  // 顯示狀態：訂閱相關切片，變更時直接套用到 mesh（不經過 React 重繪每個節點）
+  const input = useViewerStore(
+    useShallow((s): VisibilityInput => ({
+      layerVisible: s.layerVisible,
+      layerOpacity: s.layerOpacity,
+      sideFilter: s.sideFilter,
+      selectedId: s.selectedId,
+      mode: s.mode,
+      isolateSet: s.isolateSet,
+      focusRegion: s.focusRegion,
+    })),
+  );
+  const { hoveredId } = useScenePointer();
+
+  useEffect(() => {
+    const byId = useViewerStore.getState().byId;
+    gltf.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.name) return;
+      const structure = byId[mesh.name];
+      if (!structure) return;
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      const app = appearanceOf(structure, input);
+      mesh.visible = app.visible;
+      mesh.renderOrder = LAYER_RENDER_ORDER[structure.layer];
+      mat.opacity = app.opacity;
+      mat.transparent = app.opacity < 1;
+      mat.depthWrite = app.opacity >= 1;
+      if (app.highlighted) {
+        mat.emissive.set('#f2a54a');
+        mat.emissiveIntensity = 0.55;
+      } else if (hoveredId === structure.id) {
+        mat.emissive.set('#f2a54a');
+        mat.emissiveIntensity = 0.22;
+      } else {
+        mat.emissiveIntensity = 0;
+      }
+    });
+  }, [gltf, input, hoveredId]);
+
+  const handlePointerUp = (e: ThreeEvent<PointerEvent>) => {
+    const id = e.object.name;
+    if (!id || !downAt) return;
+    const dx = e.nativeEvent.clientX - downAt.x;
+    const dy = e.nativeEvent.clientY - downAt.y;
+    if (Math.hypot(dx, dy) > PICK_TOLERANCE_PX) return; // 拖曳旋轉，不是點選
+    e.stopPropagation();
+    selectStructure(id);
+  };
+
+  const { setHoveredId } = useScenePointer();
+  const handleOver = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    setHoveredId(e.object.name);
+  };
+
+  return (
+    <primitive
+      object={gltf.scene}
+      onPointerUp={handlePointerUp}
+      onPointerOver={handleOver}
+      onPointerOut={() => setHoveredId(null)}
+    />
+  );
+}
+
+function box3ToSphere(box: THREE.Box3): Box3Like {
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+  const radius = Math.hypot(size.x, size.y, size.z) / 2 || 0.01;
+  return { center: [center.x, center.y, center.z], radius };
+}

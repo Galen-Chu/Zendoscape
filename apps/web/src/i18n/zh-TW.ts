@@ -1,0 +1,118 @@
+/** 介面文字集中於此（AGENTS.md：不得散落在元件中） */
+
+export const zhTW = {
+  app: {
+    title: 'Zendoscape 人體透視檢視器',
+    wordmark: 'Zendoscape',
+    subtitle: '透視解剖・意象訓練',
+  },
+  layers: {
+    bone: '骨骼',
+    muscle: '肌肉',
+    fascia_nerve: '筋膜＋神經',
+    notAvailableYet: '之後階段提供',
+    visibility: '顯示',
+    opacity: '不透明度',
+    opacityValue: (v: number) => `${Math.round(v * 100)}%`,
+  },
+  views: {
+    front: '前',
+    back: '後',
+    left: '左',
+    right: '右',
+    top: '上',
+    bottom: '下',
+    label: '視角',
+  },
+  regions: {
+    wholeBody: '全身',
+    label: '部位',
+    // 第一層與常用子區域代碼的中文標籤；資料新增代碼而此處未列時，介面顯示原代碼
+    names: {
+      head_neck: '頭頸',
+      trunk: '軀幹',
+      upper_limb: '上肢',
+      lower_limb: '下肢',
+      head: '頭部',
+      neck: '頸部',
+      back: '背部',
+      chest: '胸部',
+      abdomen: '腹部',
+      pelvis: '骨盆部',
+      shoulder: '肩部',
+      arm: '上臂',
+      forearm: '前臂',
+      hand: '手部',
+      hip: '髖部',
+      thigh: '大腿',
+      knee: '膝部',
+      leg: '小腿',
+      foot: '足部',
+    } as Record<string, string>,
+  },
+  side: {
+    label: '左右側',
+    both: '雙側',
+    left: '左側',
+    right: '右側',
+    leftShort: '左',
+    rightShort: '右',
+    midline: '正中',
+  },
+  search: {
+    placeholder: '搜尋結構（中文／英文／拉丁學名）',
+    noResults: '沒有符合的結構',
+    hint: '輸入名稱的一部分即可搜尋',
+  },
+  info: {
+    title: '結構資訊',
+    nameZh: '中文名',
+    nameEn: '英文名',
+    nameLa: '拉丁學名',
+    layer: '層次',
+    region: '區域',
+    side: '左右側',
+    sourceConverted: '審定版轉繁',
+    sourceManual: '人工譯名待補',
+    noLatin: '—',
+    focusMode: '聚焦',
+    isolateMode: '隔離',
+    close: '關閉',
+    adjacent: '相鄰結構',
+  },
+  loading: {
+    app: '正在載入資料…',
+    models: '正在載入模型…',
+    progress: (done: number, total: number) => `${done} / ${total}`,
+    errorTitle: '載入失敗',
+    retry: '重試',
+  },
+  modes: {
+    normal: '一般',
+    focus: '聚焦模式',
+    isolate: '隔離模式',
+    exit: '還原（Esc）',
+  },
+  about: {
+    open: '關於／來源',
+    title: '關於／來源',
+    close: '關閉',
+    dataVersion: '結構資料版本',
+    manifestVersion: '模型清單版本',
+    modelLicense: '模型授權',
+    codeLicense: '程式碼採用 MIT 授權；模型與其衍生物採 CC BY-SA 4.0。',
+  },
+  drawer: {
+    openRegions: '部位樹',
+    openLayers: '分層控制',
+  },
+  banner: {
+    devModels:
+      '示意模型：目前載入的是開發用幾何示意模型，非真實解剖形狀；真實模型將由資料管線（Z-Anatomy）產出後取代。',
+  },
+  a11y: {
+    rotateHint: '拖曳旋轉、滾輪或雙指縮放、右鍵或雙指平移',
+  },
+} as const;
+
+export type Texts = typeof zhTW;
