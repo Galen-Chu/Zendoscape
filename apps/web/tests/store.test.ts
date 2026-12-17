@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { useViewerStore } from '../src/state/viewerStore';
-import type { Manifest, StructuresDoc } from '../src/data/types';
+import type { FasciaLinesDoc, Manifest, StructuresDoc } from '../src/data/types';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const doc = JSON.parse(
@@ -13,11 +13,15 @@ const doc = JSON.parse(
 const manifest = JSON.parse(
   readFileSync(join(repoRoot, 'assets', 'models', 'manifest.json'), 'utf8'),
 ) as Manifest;
+const fasciaLinesDoc = JSON.parse(
+  readFileSync(join(repoRoot, 'data', 'fascia-lines.json'), 'utf8'),
+) as FasciaLinesDoc;
 
 function stubFetch() {
   const urls: Record<string, unknown> = {
     '/data/structures.json': doc,
     '/assets/models/manifest.json': manifest,
+    '/data/fascia-lines.json': fasciaLinesDoc,
   };
   vi.stubGlobal(
     'fetch',
@@ -46,6 +50,9 @@ const freshState = () => {
     mode: 'normal',
     isolateSet: new Set<string>(),
     focusRegion: null,
+    fasciaLines: [],
+    lineVisible: {},
+    selectedLineId: null,
     xrayEnabled: false,
     clip: {
       sagittal: { on: false, pos: 0 },
@@ -114,13 +121,54 @@ describe('viewerStore', () => {
     expect(c.pos).toBe(-0.12);
   });
 
-  it('setLayerVisible(fascia_nerve) 會補載神經檔案（FR-12，資料驅動）', async () => {
+  it('setLayerVisible(fascia_nerve) 會補載神經＋筋膜殼檔案（FR-12/13，資料驅動）', async () => {
     await useViewerStore.getState().init();
     const before = useViewerStore.getState().requestedFiles.length;
     useViewerStore.getState().setLayerVisible('fascia_nerve', true);
-    const nerveFiles = manifest.files.filter((f) => f.layer === 'nerve').map((f) => f.path);
-    expect(useViewerStore.getState().requestedFiles.length).toBe(before + nerveFiles.length);
-    expect(nerveFiles.length).toBeGreaterThan(0);
+    const fnFiles = manifest.files
+      .filter((f) => f.layer === 'nerve' || f.layer === 'fascia_shell')
+      .map((f) => f.path);
+    expect(useViewerStore.getState().requestedFiles.length).toBe(before + fnFiles.length);
+    expect(fnFiles.length).toBeGreaterThan(0);
+  });
+
+  it('init 載入筋膜線且預設全部顯示（FR-14）', async () => {
+    await useViewerStore.getState().init();
+    const s = useViewerStore.getState();
+    expect(s.fasciaLines.length).toBe(fasciaLinesDoc.lines.length);
+    for (const line of s.fasciaLines) expect(s.lineVisible[line.id]).toBe(true);
+  });
+
+  it('toggleLine 只切換該線（FR-14）', async () => {
+    await useViewerStore.getState().init();
+    const first = useViewerStore.getState().fasciaLines[0]!;
+    useViewerStore.getState().toggleLine(first.id);
+    const s = useViewerStore.getState();
+    expect(s.lineVisible[first.id]).toBe(false);
+    expect(s.lineVisible[s.fasciaLines[1]!.id]).toBe(true);
+  });
+
+  it('selectLine：對焦、與結構選取互斥；null 僅清除線（FR-14）', async () => {
+    await useViewerStore.getState().init();
+    const s0 = useViewerStore.getState();
+    const line = s0.fasciaLines[0]!;
+    useViewerStore.getState().selectLine(line.id);
+    let s = useViewerStore.getState();
+    expect(s.selectedLineId).toBe(line.id);
+    expect(s.cameraCmd?.kind).toBe('focus');
+    // 選結構 → 清除線選取
+    useViewerStore.setState({ structures: doc.structures });
+    const bone = doc.structures.find((x) => x.layer === 'bone')!;
+    useViewerStore.getState().selectStructure(bone.id);
+    s = useViewerStore.getState();
+    expect(s.selectedId).toBe(bone.id);
+    expect(s.selectedLineId).toBeNull();
+    // clearSelection 兩者都清
+    useViewerStore.getState().selectLine(line.id);
+    useViewerStore.getState().clearSelection();
+    s = useViewerStore.getState();
+    expect(s.selectedLineId).toBeNull();
+    expect(s.selectedId).toBeNull();
   });
 
   it('selectStructure：進入聚焦模式並建立隔離集合；再點一次解除', () => {

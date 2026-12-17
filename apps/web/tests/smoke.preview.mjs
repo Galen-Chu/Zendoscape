@@ -1,6 +1,6 @@
 /**
  * 建置產物瀏覽器煙霧測試（headless Chromium）：
- * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-12 的介面行為 → 截圖存證。
+ * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-14 的介面行為 → 截圖存證。
  *
  * 執行：node tests/smoke.preview.mjs [port]（需先 npm run build && vite preview）
  */
@@ -142,6 +142,63 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
 
+  // FR-13：筋膜殼（與神經同一張「筋膜＋神經」卡，已開啟）→ 殼可點選、滑桿可調
+  await page.fill('input[type=search]', '胸腰筋膜');
+  await page.waitForSelector('.search-results button', { timeout: 5000 });
+  const shellHits = await page.locator('.search-results button').count();
+  record('FR-13 搜尋筋膜殼有候選', shellHits >= 3, `候選 ${shellHits}`);
+  await page.locator('.search-results button').first().click();
+  await page.waitForSelector('.info-panel', { timeout: 8000 });
+  const shellInfo = await page.locator('.info-panel').innerText();
+  record(
+    'FR-13 筋膜殼可點選並顯示名稱',
+    shellInfo.includes('胸腰筋膜') && shellInfo.includes('Thoracolumbar'),
+    shellInfo.split('\n')[0],
+  );
+  const fasciaSlider = page.locator('.layer-card', { hasText: '筋膜＋神經' }).locator('input[type=range]');
+  const fBefore = await fasciaSlider.inputValue();
+  await fasciaSlider.fill('80');
+  const fAfter = await fasciaSlider.inputValue();
+  record('FR-13 筋膜層透明度滑桿即時更新', fBefore !== fAfter, `${fBefore}→${fAfter}`);
+  await page.screenshot({ path: resolve(shotDir, '10-fascia-shell.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // FR-14：筋膜線面板——13 條線逐條開關＋點選顯示線名/實證/出處
+  const lineRows = await page.locator('.fascia-panel .line-row').count();
+  record('FR-14 筋膜線面板列出 13 條線', lineRows === 13, `列 ${lineRows}`);
+  const badge = await page
+    .locator('.line-row', { hasText: '後斜吊帶' })
+    .first()
+    .locator('.ev-badge')
+    .innerText();
+  record('FR-14 吊帶標示未審查等級', badge.includes('未審查'), badge);
+  await page.locator('.line-row', { hasText: '淺背線' }).locator('.line-info-btn').click();
+  await page.waitForSelector('.info-panel.line-info', { timeout: 8000 });
+  const lineInfo = await page.locator('.info-panel.line-info').innerText();
+  record(
+    'FR-14 點選線顯示線名＋經過結構＋實證＋出處',
+    lineInfo.includes('淺背線') &&
+      lineInfo.includes('經過的結構') &&
+      lineInfo.includes('實證') &&
+      lineInfo.includes('Wilke'),
+    lineInfo.split('\n')[0],
+  );
+  await page.screenshot({ path: resolve(shotDir, '11-fascia-line.png') });
+  const sblSwitch = page.locator('.line-row', { hasText: '淺背線' }).locator('input[type=checkbox]');
+  await sblSwitch.uncheck();
+  await page.waitForTimeout(400);
+  const lineShot = resolve(shotDir, '12-line-off.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: lineShot });
+  record(
+    'FR-14 逐條開關：關閉一條線後仍持續渲染',
+    !(await sblSwitch.isChecked()) && statSync(lineShot).size > 50_000,
+    `canvas ${statSync(lineShot).size} bytes`,
+  );
+  await sblSwitch.check();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
   // FR-10：X 光模式（菲涅耳邊緣光）開啟，畫面仍持續輸出
   await page.locator('.xray-card .switch').click();
   await page.waitForTimeout(700);
@@ -177,7 +234,7 @@ try {
     }
     await page.mouse.up();
   }
-  const rotShot = resolve(shotDir, '10-rotate-stability.tmp.png');
+  const rotShot = resolve(shotDir, '13-rotate-stability.tmp.png');
   await page.locator('canvas').first().screenshot({ path: rotShot });
   record('階段2：三層＋X光旋轉後仍持續渲染', statSync(rotShot).size > 50_000);
   await page.locator('.xray-card .switch').click(); // 關閉 X 光，還原
