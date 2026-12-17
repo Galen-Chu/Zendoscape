@@ -1,0 +1,67 @@
+# 步驟 3：物件分類規則（asset-pipeline.md）
+#
+# 供 pipeline/blender/export_glb.py 讀取。規則放資料檔、不寫死在程式裡（NFR-09）。
+# 比對順序：先比 exclude（剔除），再由上而下取第一條命中的 rule。
+# name_pattern 為不分大小寫的正則，對 inventory.csv 的 name 比對。
+#
+# ⚠ 狀態：模板。實際跑真實 Z-Anatomy 管線時，依 inventory.csv 逐列補齊，
+#   並將無法比對的物件回報 pipeline/unmatched.csv 人工處理。
+
+version: 1
+
+# 不匯出的物件（燈光、相機、輔助網格、衣物皮膚等）
+exclude:
+  - name_pattern: '^(light|lamp|camera|empty|.?helper|.?proxy|skin|body_?surface)'
+  - name_pattern: '(?i)(hair|eye_(lash|ball)|teeth_enamel)'
+
+rules:
+  # --- 層（layer）---
+  - layer: nerve
+    region: head_neck/brain
+    name_pattern: '(?i)(brain|cerebrum|cerebellum|brainstem|spinal.?cord)'
+  - layer: nerve
+    region: head_neck/nerve
+    name_pattern: '(?i)(nerve|nervus|plexus|vagus|sciatic)'
+  - layer: bone
+    name_pattern: '(?i)(bone|os[ ._]|cranium|skull|clavicle|sternum|rib|vertebr|sacrum|pelvis|femur|tibia|fibula|patella|humerus|radius|ulna|carpal|tarsal|phalanx|mandible|maxilla)'
+  - layer: muscle
+    name_pattern: '(?i)(muscle|musculus|m\.|myo|diaphragm|tendon|ligament)'
+
+  # --- 部位（region）：未命中上一組的物件依關鍵字分區 ---
+  - region: head_neck/head
+    name_pattern: '(?i)(frontalis|temporalis|masseter|orbicularis|cranial|skull|scalp)'
+  - region: head_neck/neck
+    name_pattern: '(?i)(sternocleidomastoid|trapezius_?part|cervical|neck|hyoid|thyroid)'
+  - region: trunk/chest
+    name_pattern: '(?i)(pectoral|intercostal|rib|sternum|thorax|diaphragm|serratus)'
+  - region: trunk/back
+    name_pattern: '(?i)(erector|spinae|latissimus|trapezius|rhomboid|thoracolumbar|back)'
+  - region: trunk/abdomen
+    name_pattern: '(?i)(rectus_?abdominis|obliquus|transversus|abdominal|quadratus_?lumborum|iliopsoas|pelvis|hip)'
+  - region: upper_limb/arm
+    name_pattern: '(?i)(deltoid|biceps|triceps|brachial|humerus|forearm|radius|ulna)'
+  - region: upper_limb/hand
+    name_pattern: '(?i)(carpal|metacarpal|phalan|hand|finger|thenar)'
+  - region: lower_limb/thigh
+    name_pattern: '(?i)(gluteus|quadriceps|hamstring|adductor|femur|sartorius|gracilis)'
+  - region: lower_limb/leg
+    name_pattern: '(?i)(gastrocnemius|soleus|tibialis|tibia|fibula|calf|peroneus|popliteus)'
+  - region: lower_limb/foot
+    name_pattern: '(?i)(tarsal|metatarsal|phalan|foot|toe|plantar|calcaneus|achilles)'
+
+  # --- 兜底：全部歸軀幹，列入 unmatched 供人工處理 ---
+  - layer: muscle
+    region: trunk
+    name_pattern: '.*'
+    unmatched: true
+
+# 左右側判定：名稱結尾的慣例（Z-Anatomy 多用 _L/_R 或 .L/.R；midline 為預設）
+side:
+  left_patterns: ['(?i)[._ -]l(eft)?$', '^(?i)left[._ -]', '(?i)\\bsinister\\b']
+  right_patterns: ['(?i)[._ -]r(ight)?$', '^(?i)right[._ -]', '(?i)\\bdexter\\b']
+
+# 減面（步驟 4）：目標為原面數的 ratio；小結構（面數低於 keep_below_faces）不減
+decimate:
+  default_ratio: 0.4
+  keep_below_faces: 2000
+  important_no_decimate: ['(?i)(carpal|tarsal|phalan|vertebr)']
