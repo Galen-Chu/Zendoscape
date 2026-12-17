@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zendoscape.local/schemas/fascia-line.schema.json",
+  "title": "Zendoscape fascia-lines.json",
+  "type": "object",
+  "required": ["version", "lines"],
+  "properties": {
+    "version": { "type": "string" },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "framework", "name_zh", "name_en", "side", "color", "anchors"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^EX-LINE-[A-Za-z0-9_-]+$" },
+          "framework": { "enum": ["anatomy-trains", "vleeming-sling", "stecco", "jingjin"] },
+          "name_zh": { "type": "string" },
+          "name_en": { "type": "string" },
+          "side": { "enum": ["left", "right", "midline", "bilateral"] },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "region_scope": {
+            "type": "array",
+            "items": { "enum": ["head_neck", "trunk", "upper_limb", "lower_limb"] },
+            "description": "目前已建的段落；階段 3 只有 trunk"
+          },
+          "anchors": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["structure_id", "position"],
+              "additionalProperties": false,
+              "properties": {
+                "structure_id": { "type": "string" },
+                "position": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "模型座標 [x, y, z]，位於該結構表面"
+                },
+                "evidence_to_next": {
+                  "enum": ["strong", "partial", "none", "not-reviewed"],
+                  "description": "此錨點到下一個錨點這段連接的實證等級"
+                }
+              }
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["title"],
+              "properties": {
+                "title": { "type": "string" },
+                "url": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

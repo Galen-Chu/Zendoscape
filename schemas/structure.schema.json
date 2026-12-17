@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zendoscape.local/schemas/structure.schema.json",
+  "title": "Zendoscape structures.json",
+  "description": "解剖結構資料表。每筆記錄對應 glb 中的一個節點。",
+  "type": "object",
+  "required": ["version", "structures"],
+  "properties": {
+    "version": { "type": "string" },
+    "structures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/structure" }
+    }
+  },
+  "$defs": {
+    "structure": {
+      "type": "object",
+      "required": ["id", "name_en", "layer", "region", "side", "mesh", "name_zh_source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "BodyParts3D 的 FMA 編號（例如 FMA12345）；自建結構用 EX- 開頭",
+          "pattern": "^(FMA[0-9]+|BP[0-9]+|EX-[A-Za-z0-9_-]+)(_[LR])?$"
+        },
+        "name_zh": { "type": "string", "description": "中文名稱；查不到時可為空字串" },
+        "aliases_zh": { "type": "array", "items": { "type": "string" } },
+        "name_zh_source": { "enum": ["naer", "cnterm-converted", "manual"] },
+        "name_en": { "type": "string", "description": "以 TA2 寫法為準" },
+        "name_en_fma": { "type": "string", "description": "FMA 原始英文名（與 TA2 不同時）" },
+        "name_la": { "type": "string", "description": "TA2 拉丁學名" },
+        "layer": { "enum": ["bone", "muscle", "nerve", "fascia_shell", "fascia_line"] },
+        "region": {
+          "type": "string",
+          "description": "區域路徑，以 / 分隔，第一層為 head_neck、trunk、upper_limb、lower_limb",
+          "pattern": "^(head_neck|trunk|upper_limb|lower_limb)(/[a-z0-9_]+)*$"
+        },
+        "side": { "enum": ["left", "right", "midline"] },
+        "parent_id": { "type": ["string", "null"] },
+        "adjacent_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "隔離模式（FR-07）要一起顯示的相鄰結構"
+        },
+        "mesh": {
+          "type": "string",
+          "description": "{glb 檔名}#{節點名稱}",
+          "pattern": "^[a-z0-9_]+\\.glb#.+$"
+        },
+        "source": { "enum": ["z-anatomy", "bodyparts3d", "open3dmodel", "custom"] }
+      }
+    }
+  }
+}

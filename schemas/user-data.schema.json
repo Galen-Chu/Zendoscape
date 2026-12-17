@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zendoscape.local/schemas/user-data.schema.json",
+  "title": "Zendoscape 使用者資料匯出檔",
+  "description": "IndexedDB 內容的 JSON 匯出／匯入格式：收藏視角（FR-15）、掃描路線（FR-16）、筆記（FR-22）。",
+  "type": "object",
+  "required": ["app", "export_version", "exported_at"],
+  "properties": {
+    "app": { "const": "zendoscape" },
+    "export_version": { "const": 1 },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "favorite_views": { "type": "array", "items": { "$ref": "#/$defs/favoriteView" } },
+    "scan_routes": { "type": "array", "items": { "$ref": "#/$defs/scanRoute" } },
+    "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "layerOpacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bone": { "type": "number", "minimum": 0, "maximum": 1 },
+        "muscle": { "type": "number", "minimum": 0, "maximum": 1 },
+        "nerve": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fascia_shell": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fascia_line": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["position", "target"],
+      "properties": {
+        "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "target": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "fov": { "type": "number" }
+      }
+    },
+    "favoriteView": {
+      "type": "object",
+      "required": ["id", "name", "camera", "layer_opacity", "created_at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string" },
+        "region": { "type": ["string", "null"] },
+        "focus_id": { "type": ["string", "null"] },
+        "side_filter": { "enum": ["both", "left", "right"] },
+        "layer_visible": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "layer_opacity": { "$ref": "#/$defs/layerOpacity" },
+        "camera": { "$ref": "#/$defs/camera" },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "scanRoute": {
+      "type": "object",
+      "required": ["id", "name", "stops"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string" },
+        "voice": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "rate": { "type": "number", "minimum": 0.5, "maximum": 2 }
+          }
+        },
+        "stops": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["structure_id", "dwell_seconds"],
+            "properties": {
+              "structure_id": { "type": "string" },
+              "dwell_seconds": { "type": "number", "minimum": 1 },
+              "prompt_zh": { "type": "string", "description": "語音提示語；空白時只唸名稱" }
+            }
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "required": ["id", "structure_id", "date", "content"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "structure_id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "content": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

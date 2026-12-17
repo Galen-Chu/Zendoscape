@@ -1,0 +1,39 @@
+{
+  "app": "zendoscape",
+  "export_version": 1,
+  "exported_at": "2026-12-17T13:30:00+08:00",
+  "favorite_views": [
+    {
+      "id": "6f1c2a40-0000-4000-8000-000000000001",
+      "name": "右髂腰肌・肌肉 40%",
+      "region": "lower_limb/hip",
+      "focus_id": "FMA0000001_R",
+      "side_filter": "both",
+      "layer_visible": { "bone": true, "muscle": true, "nerve": false },
+      "layer_opacity": { "bone": 1, "muscle": 0.4 },
+      "camera": { "position": [0.3, 1.0, 0.6], "target": [0.1, 0.95, 0.0], "fov": 45 },
+      "created_at": "2026-12-17T13:20:00+08:00"
+    }
+  ],
+  "scan_routes": [
+    {
+      "id": "6f1c2a40-0000-4000-8000-000000000002",
+      "name": "足底到頭頂",
+      "voice": { "enabled": true, "rate": 0.9 },
+      "stops": [
+        { "structure_id": "FMA0000002_R", "dwell_seconds": 8, "prompt_zh": "感受骨盆的重量落在椅面上" },
+        { "structure_id": "FMA0000001_R", "dwell_seconds": 10 }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "6f1c2a40-0000-4000-8000-000000000003",
+      "structure_id": "FMA0000001_R",
+      "date": "2026-12-17",
+      "content": "深蹲底部時右側髖前方有拉緊感。",
+      "tags": ["深蹲", "髖"],
+      "updated_at": "2026-12-17T13:25:00+08:00"
+    }
+  ]
+}

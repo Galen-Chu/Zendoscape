@@ -1,0 +1,45 @@
+{
+  "version": "sample-0",
+  "structures": [
+    {
+      "id": "FMA0000001_R",
+      "name_zh": "髂腰肌",
+      "aliases_zh": [],
+      "name_zh_source": "naer",
+      "name_en": "Iliopsoas",
+      "name_la": "Musculus iliopsoas",
+      "layer": "muscle",
+      "region": "lower_limb/hip",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": ["FMA0000002_R"],
+      "mesh": "lower_limb_muscle.glb#FMA0000001_R",
+      "source": "z-anatomy"
+    },
+    {
+      "id": "FMA0000002_R",
+      "name_zh": "髖骨",
+      "name_zh_source": "naer",
+      "name_en": "Hip bone",
+      "name_la": "Os coxae",
+      "layer": "bone",
+      "region": "lower_limb/hip",
+      "side": "right",
+      "parent_id": null,
+      "mesh": "lower_limb_bone.glb#FMA0000002_R",
+      "source": "z-anatomy"
+    },
+    {
+      "id": "EX-TLF-posterior",
+      "name_zh": "胸腰筋膜後層",
+      "name_zh_source": "manual",
+      "name_en": "Posterior layer of thoracolumbar fascia",
+      "layer": "fascia_shell",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "mesh": "trunk_fascia_shell.glb#EX-TLF-posterior",
+      "source": "custom"
+    }
+  ]
+}

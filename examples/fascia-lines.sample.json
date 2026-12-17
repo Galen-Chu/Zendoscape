@@ -1,0 +1,22 @@
+{
+  "version": "sample-0",
+  "lines": [
+    {
+      "id": "EX-LINE-vleeming-posterior-oblique-L",
+      "framework": "vleeming-sling",
+      "name_zh": "後斜吊帶（左）",
+      "name_en": "Posterior oblique sling (left)",
+      "side": "left",
+      "color": "#E07A5F",
+      "region_scope": ["trunk"],
+      "anchors": [
+        { "structure_id": "FMA0000010_L", "position": [0.0, 0.0, 0.0], "evidence_to_next": "not-reviewed" },
+        { "structure_id": "EX-TLF-posterior", "position": [0.0, 0.0, 0.0], "evidence_to_next": "not-reviewed" },
+        { "structure_id": "FMA0000011_R", "position": [0.0, 0.0, 0.0] }
+      ],
+      "references": [
+        { "title": "Anatomy slings and their relationship to low back pain", "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain" }
+      ]
+    }
+  ]
+}
