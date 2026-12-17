@@ -40,12 +40,18 @@ const freshState = () => {
     byId: {},
     boxes: {},
     layerVisible: { bone: true, muscle: true, fascia_nerve: false },
-    layerOpacity: { bone: 1, muscle: 0.55, fascia_nerve: 0.3 },
+    layerOpacity: { bone: 1, muscle: 0.55, fascia_nerve: 0.5 },
     sideFilter: 'both',
     selectedId: null,
     mode: 'normal',
     isolateSet: new Set<string>(),
     focusRegion: null,
+    xrayEnabled: false,
+    clip: {
+      sagittal: { on: false, pos: 0 },
+      coronal: { on: false, pos: 0 },
+      axial: { on: false, pos: 0 },
+    },
     requestedFiles: [],
     loadedFiles: [],
     loading: null,
@@ -90,6 +96,31 @@ describe('viewerStore', () => {
     expect(useViewerStore.getState().layerOpacity.muscle).toBe(1);
     useViewerStore.getState().setLayerOpacity('muscle', -0.2);
     expect(useViewerStore.getState().layerOpacity.muscle).toBe(0);
+  });
+
+  it('setXRay：切換 X 光模式（FR-10）', () => {
+    expect(useViewerStore.getState().xrayEnabled).toBe(false);
+    useViewerStore.getState().setXRay(true);
+    expect(useViewerStore.getState().xrayEnabled).toBe(true);
+  });
+
+  it('setClipPlane：開關與位置可部分更新，互不影響（FR-11）', () => {
+    useViewerStore.getState().setClipPlane('coronal', { on: true });
+    expect(useViewerStore.getState().clip.coronal.on).toBe(true);
+    expect(useViewerStore.getState().clip.sagittal.on).toBe(false); // 其他平面不動
+    useViewerStore.getState().setClipPlane('coronal', { pos: -0.12 });
+    const c = useViewerStore.getState().clip.coronal;
+    expect(c.on).toBe(true); // 部分更新保留原欄位
+    expect(c.pos).toBe(-0.12);
+  });
+
+  it('setLayerVisible(fascia_nerve) 會補載神經檔案（FR-12，資料驅動）', async () => {
+    await useViewerStore.getState().init();
+    const before = useViewerStore.getState().requestedFiles.length;
+    useViewerStore.getState().setLayerVisible('fascia_nerve', true);
+    const nerveFiles = manifest.files.filter((f) => f.layer === 'nerve').map((f) => f.path);
+    expect(useViewerStore.getState().requestedFiles.length).toBe(before + nerveFiles.length);
+    expect(nerveFiles.length).toBeGreaterThan(0);
   });
 
   it('selectStructure：進入聚焦模式並建立隔離集合；再點一次解除', () => {

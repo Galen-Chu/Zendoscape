@@ -1,6 +1,6 @@
 /**
  * 建置產物瀏覽器煙霧測試（headless Chromium）：
- * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-09 的介面行為 → 截圖存證。
+ * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-12 的介面行為 → 截圖存證。
  *
  * 執行：node tests/smoke.preview.mjs [port]（需先 npm run build && vite preview）
  */
@@ -33,12 +33,17 @@ page.on('pageerror', (err) => consoleErrors.push(String(err)));
 try {
   await page.goto(base, { waitUntil: 'domcontentloaded' });
 
-  // FR-02/03：右側三張分層卡（筋膜＋神經停用）
+  // FR-02/03：右側三張分層卡＋X 光卡（筋膜＋神經層在有資料時啟用——階段 2 起）
   await page.waitForSelector('.layer-card', { timeout: 15000 });
-  const layerCards = await page.locator('.layer-card').count();
+  const layerCards = await page.locator('.layer-controls .layer-card:not(.xray-card)').count();
   record('FR-02 分層卡數量=3', layerCards === 3, `實際 ${layerCards}`);
-  const fasciaDisabled = await page.locator('.layer-card').nth(2).locator('input[type=checkbox]').isDisabled();
-  record('FR-02 筋膜＋神經層停用（之後階段提供）', fasciaDisabled);
+  const fasciaSwitch = page
+    .locator('.layer-controls .layer-card:not(.xray-card)')
+    .nth(2)
+    .locator('input[type=checkbox]');
+  const fasciaEnabled = !(await fasciaSwitch.isDisabled());
+  const fasciaOffByDefault = !(await fasciaSwitch.isChecked());
+  record('FR-02 筋膜＋神經層有資料→可開關（預設關）', fasciaEnabled && fasciaOffByDefault);
 
   // 等待模型全部載入（loading overlay 消失）
   await page.waitForSelector('.loading-overlay', { state: 'detached', timeout: 30000 });
@@ -111,6 +116,72 @@ try {
   const isolateOn = (await page.locator('.mode-indicator').innerText()).includes('隔離');
   record('FR-07 隔離模式開啟', isolateOn);
   await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // FR-12：開啟筋膜＋神經層（補載神經檔案）→ 搜尋坐骨神經 → 點選顯示名稱
+  await page
+    .locator('.layer-controls .layer-card:not(.xray-card)')
+    .nth(2)
+    .locator('.switch')
+    .click();
+  await page.waitForSelector('.loading-overlay', { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('.loading-overlay', { state: 'detached', timeout: 30000 });
+  await page.fill('input[type=search]', '坐骨神經');
+  await page.waitForSelector('.search-results button', { timeout: 5000 });
+  const nerveHits = await page.locator('.search-results button').count();
+  record('FR-12 搜尋神經有候選', nerveHits >= 2, `候選 ${nerveHits}`);
+  await page.locator('.search-results button').first().click();
+  await page.waitForSelector('.info-panel', { timeout: 8000 });
+  const nerveInfo = await page.locator('.info-panel').innerText();
+  record(
+    'FR-12 神經可點選並顯示名稱',
+    nerveInfo.includes('坐骨神經') && nerveInfo.includes('Sciatic'),
+    nerveInfo.split('\n')[0],
+  );
+  await page.screenshot({ path: resolve(shotDir, '09-nerve.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // FR-10：X 光模式（菲涅耳邊緣光）開啟，畫面仍持續輸出
+  await page.locator('.xray-card .switch').click();
+  await page.waitForTimeout(700);
+  const xrayOn = await page.locator('.xray-card input[type=checkbox]').isChecked();
+  const xrayShot = resolve(shotDir, '07-xray.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: xrayShot });
+  const xrayBytes = statSync(xrayShot).size;
+  record('FR-10 X 光模式開啟且持續渲染', xrayOn && xrayBytes > 50_000, `canvas ${xrayBytes} bytes`);
+  await page.screenshot({ path: resolve(shotDir, '07-xray.png') });
+
+  // FR-11：冠狀剖面開啟＋拖曳位置（保留平面原點側）
+  await page.locator('.clip-row').nth(1).locator('input[type=checkbox]').check();
+  const clipSlider = page.locator('.clip-row').nth(1).locator('input[type=range]');
+  await clipSlider.fill('-5'); // 切面往前移 5cm
+  await page.waitForTimeout(600);
+  const clipOn = await page.locator('.clip-row').nth(1).locator('input[type=checkbox]').isChecked();
+  const clipVal = await clipSlider.inputValue();
+  record('FR-11 冠狀剖面開啟並拖曳位置', clipOn && clipVal === '-5', `滑桿 ${clipVal}`);
+  await page.screenshot({ path: resolve(shotDir, '08-clip.png') });
+
+  // 階段 2 標準（自動部分）：三層全開＋X 光＋任意透明度，旋轉約 2 秒無錯誤
+  // （完整 10 秒無排序閃爾的視覺判定屬實機人工驗收）
+  const cvs = page.locator('canvas').first();
+  const box = await cvs.boundingBox();
+  if (box) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.move(cx + Math.cos(i) * 120, cy + Math.sin(i * 1.3) * 60);
+      await page.waitForTimeout(220);
+    }
+    await page.mouse.up();
+  }
+  const rotShot = resolve(shotDir, '10-rotate-stability.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: rotShot });
+  record('階段2：三層＋X光旋轉後仍持續渲染', statSync(rotShot).size > 50_000);
+  await page.locator('.xray-card .switch').click(); // 關閉 X 光，還原
+  await page.locator('.clip-row').nth(1).locator('input[type=checkbox]').uncheck();
 
   // 關於／來源頁
   await page.locator('.bottombar button', { hasText: '關於' }).click();
