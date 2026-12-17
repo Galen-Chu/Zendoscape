@@ -175,6 +175,159 @@ function transformGeom(geom, { position = [0, 0, 0], rotation = [0, 0, 0] }) {
 }
 
 // ---------------------------------------------------------------------------
+// 階段 3（FR-13）幾何：包絡 loft 筋膜殼、取樣與合併
+// ---------------------------------------------------------------------------
+
+/** 把三角形網格以重心細分取樣成密集點雲（包絡計算用；box 只有角點，必須細分） */
+function sampleGeom(geom, step = 0.02) {
+  const positions = [];
+  const normals = [];
+  for (let t = 0; t < geom.indices.length; t += 3) {
+    const ia = geom.indices[t], ib = geom.indices[t + 1], ic = geom.indices[t + 2];
+    const A = geom.positions[ia], B = geom.positions[ib], C = geom.positions[ic];
+    const na = geom.normals[ia], nb = geom.normals[ib], nc = geom.normals[ic];
+    const edge = Math.max(
+      Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]),
+      Math.hypot(B[0] - C[0], B[1] - C[1], B[2] - C[2]),
+      Math.hypot(A[0] - C[0], A[1] - C[1], A[2] - C[2]),
+    );
+    const n = Math.max(1, Math.ceil(edge / step));
+    for (let i = 0; i <= n; i++) {
+      for (let j = 0; j <= n - i; j++) {
+        const a = i / n, b = j / n, c = 1 - a - b;
+        positions.push([
+          A[0] * a + B[0] * b + C[0] * c,
+          A[1] * a + B[1] * b + C[1] * c,
+          A[2] * a + B[2] * b + C[2] * c,
+        ]);
+        normals.push(normalize([
+          na[0] * a + nb[0] * b + nc[0] * c,
+          na[1] * a + nb[1] * b + nc[1] * c,
+          na[2] * a + nb[2] * b + nc[2] * c,
+        ]));
+      }
+    }
+  }
+  return { positions, normals };
+}
+
+/**
+ * 包絡 loft 殼（FR-13）：對每個 y 切片，取來源幾何在 x 槽上的背/前側極值 z，
+ * 內部缺口線性插補、端點以外延伸，再往法方向偏移 offset，織成網格。
+ * 由於殼 = 包絡 + 偏移，構造上即在所有來源之外（不穿出或嵌入肌肉，FR-13）。
+ */
+function loftedShell(sourceGeoms, { yMin, yMax, slices = 14, xMin, xMax, bins = 28, side, offset }) {
+  const dir = side === 'back' ? -1 : 1; // back：往 -z 偏；front：offset 正為往外、負為往內
+  const sliceStep = (yMax - yMin) / (slices - 1);
+  const band = sliceStep * 0.75 + 0.005;
+  const rings = [];
+  for (let si = 0; si < slices; si++) {
+    const y = yMin + sliceStep * si;
+    const best = new Array(bins).fill(null);
+    for (const g of sourceGeoms) {
+      for (const p of g.positions) {
+        if (Math.abs(p[1] - y) > band) continue;
+        if (p[0] < xMin || p[0] > xMax) continue;
+        if (side === 'back' ? p[2] > 0.005 : p[2] < 0.005) continue; // 只取目標半側
+        const bi = Math.min(bins - 1, Math.floor(((p[0] - xMin) / (xMax - xMin)) * bins));
+        if (best[bi] === null) best[bi] = p[2];
+        else best[bi] = side === 'back' ? Math.min(best[bi], p[2]) : Math.max(best[bi], p[2]);
+      }
+    }
+    // 移動窗極值（3 槽）：消除 bin 邊界的鋸齒（如球面 x≈0 深點因浮點落到隔壁槽）；
+    // 取鄰窗極值只會把包絡往外推，仍保守安全。
+    const smoothed = best.map((_, j) => {
+      let v = null;
+      for (let k = Math.max(0, j - 1); k <= Math.min(bins - 1, j + 1); k++) {
+        if (best[k] === null) continue;
+        if (v === null) v = best[k];
+        else v = side === 'back' ? Math.min(v, best[k]) : Math.max(v, best[k]);
+      }
+      return v;
+    });
+    // 內部缺口：以最近兩個有值槽線性插補；頭尾空槽：延伸端點值
+    const first = smoothed.findIndex((v) => v !== null);
+    if (first === -1) throw new Error(`loft 切片 y=${y.toFixed(3)} 完全沒有來源點`);
+    let last = -1;
+    for (let i = bins - 1; i >= 0; i--) if (smoothed[i] !== null) { last = i; break; }
+    for (let i = first; i <= last; i++) {
+      if (smoothed[i] !== null) continue;
+      let l = i - 1;
+      while (smoothed[l] === null) l--;
+      let r = i + 1;
+      while (smoothed[r] === null) r++;
+      const t = (i - l) / (r - l);
+      smoothed[i] = smoothed[l] * (1 - t) + smoothed[r] * t;
+    }
+    for (let i = 0; i < first; i++) smoothed[i] = smoothed[first];
+    for (let i = last + 1; i < bins; i++) smoothed[i] = smoothed[last];
+    rings.push(smoothed.map((z, bi) => [xMin + ((bi + 0.5) / bins) * (xMax - xMin), y, z + dir * offset]));
+  }
+  // 法線：以相鄰槽的 z 斜率近似（back：(slope,0,-1)；front：(-slope,0,1)）
+  const positions = [];
+  const normals = [];
+  for (let i = 0; i < slices; i++) {
+    for (let j = 0; j < bins; j++) {
+      positions.push(rings[i][j]);
+      const zL = rings[i][Math.max(0, j - 1)][2];
+      const zR = rings[i][Math.min(bins - 1, j + 1)][2];
+      const xL = xMin + ((Math.max(0, j - 1) + 0.5) / bins) * (xMax - xMin);
+      const xR = xMin + ((Math.min(bins - 1, j + 1) + 0.5) / bins) * (xMax - xMin);
+      const slope = (zR - zL) / (xR - xL || 1e-6);
+      normals.push(side === 'back' ? normalize([slope, 0, -1]) : normalize([-slope, 0, 1]));
+    }
+  }
+  const indices = [];
+  const idx = (i, j) => i * bins + j;
+  for (let i = 0; i < slices - 1; i++) {
+    for (let j = 0; j < bins - 1; j++) {
+      const a = idx(i, j), b = idx(i + 1, j), c = idx(i + 1, j + 1), d = idx(i, j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+  return { positions, normals, indices };
+}
+
+/** 合併多個幾何（如左右成對的中隔板成為單一結構） */
+function mergedGeom(list) {
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  let off = 0;
+  for (const g of list) {
+    positions.push(...g.positions);
+    normals.push(...g.normals);
+    for (const i of g.indices) indices.push(i + off);
+    off += g.positions.length;
+  }
+  return { positions, normals, indices };
+}
+
+/** 頂點層級的最小距離（筋膜殼間隙自檢用；帶包圍盒快速排除）；回傳 [距離, 殼點, 來源點] */
+function minVertexDistance(ga, gb, threshold) {
+  const boxOf = (g) => {
+    const mins = [Infinity, Infinity, Infinity];
+    const maxs = [-Infinity, -Infinity, -Infinity];
+    for (const p of g.positions)
+      for (let k = 0; k < 3; k++) { mins[k] = Math.min(mins[k], p[k]); maxs[k] = Math.max(maxs[k], p[k]); }
+    return { mins, maxs };
+  };
+  const A = boxOf(ga), B = boxOf(gb);
+  for (let k = 0; k < 3; k++) {
+    if (Math.max(A.mins[k] - B.maxs[k], B.mins[k] - A.maxs[k]) > threshold) return [Infinity, null, null];
+  }
+  let best = Infinity;
+  let bestPair = [null, null];
+  for (const p of ga.positions) {
+    for (const q of gb.positions) {
+      const d = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      if (d < best) { best = d; bestPair = [p, q]; }
+    }
+  }
+  return [best, bestPair[0], bestPair[1]];
+}
+
+// ---------------------------------------------------------------------------
 // GLB 寫出（glTF 2.0，無材質、無貼圖；每結構一個 node，名稱＝結構 id）
 // ---------------------------------------------------------------------------
 
@@ -355,11 +508,125 @@ const DEV_STRUCTURES = [
   { id: 'EX-DEV-femoral-nerve-R', name_zh: '股神經', name_zh_source: 'naer', name_en: 'Femoral nerve', name_la: 'Nervus femoralis', layer: 'nerve', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_nerve.glb#EX-DEV-femoral-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-iliopsoas-R', 'EX-DEV-femur-R'], shape: { kind: 'capsule', radius: 0.005, length: 0.26 }, t: { position: [0.072, 0.81, 0.052], rotation: [0, 0, -5 * D2R] } },
   { id: 'EX-DEV-tibial-nerve-L', name_zh: '脛神經', name_zh_source: 'naer', name_en: 'Tibial nerve', name_la: 'Nervus tibialis', layer: 'nerve', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_nerve.glb#EX-DEV-tibial-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-sciatic-nerve-L', 'EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.005, length: 0.3 }, t: { position: [-0.09, 0.34, -0.025] } },
   { id: 'EX-DEV-tibial-nerve-R', name_zh: '脛神經', name_zh_source: 'naer', name_en: 'Tibial nerve', name_la: 'Nervus tibialis', layer: 'nerve', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_nerve.glb#EX-DEV-tibial-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-sciatic-nerve-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.005, length: 0.3 }, t: { position: [0.09, 0.34, -0.025] } },
+  // ---- 筋膜殼（階段 3, FR-13：軀幹；胸腰筋膜三層＋腹部筋膜＋腹直肌鞘） ----
+  // 後層＝包絡 loft（貼合軀幹外包絡外偏 12mm）；中/前層＝豎脊肌兩側的矢狀中隔板；
+  // 腹部筋膜＝腹壁前側內襯（往內 30mm）；腹直肌鞘＝腹直肌前側包絡外偏 7mm。
+  // 產物通過下方「筋膜殼間隙自檢」（與骨/肌最小頂點距 ≥ 2mm）。
+  { id: 'EX-DEV-tlf-posterior', name_zh: '胸腰筋膜後層', name_zh_source: 'naer', name_en: 'Thoracolumbar fascia, posterior layer', name_la: 'Fascia thoracolumbalis (lamina posterior)', layer: 'fascia_shell', region: 'trunk/back', side: 'midline', mesh: 'trunk_fascia_shell.glb#EX-DEV-tlf-posterior', source: 'custom', adjacent_ids: ['EX-DEV-erector-spinae-L', 'EX-DEV-erector-spinae-R'], shape: { kind: 'loft', side: 'back', yMin: 1.08, yMax: 1.45, xMin: -0.15, xMax: 0.15, offset: 0.012, sources: ['EX-DEV-vertebral-column', 'EX-DEV-sternum', 'EX-DEV-rib-L', 'EX-DEV-rib-R', 'EX-DEV-pelvis', 'EX-DEV-pectoralis-major-L', 'EX-DEV-pectoralis-major-R', 'EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R', 'EX-DEV-erector-spinae-L', 'EX-DEV-erector-spinae-R', 'EX-DEV-diaphragm'] } },
+  { id: 'EX-DEV-tlf-middle', name_zh: '胸腰筋膜中層', name_zh_source: 'naer', name_en: 'Thoracolumbar fascia, middle layer', name_la: 'Fascia thoracolumbalis (lamina media)', layer: 'fascia_shell', region: 'trunk/back', side: 'midline', mesh: 'trunk_fascia_shell.glb#EX-DEV-tlf-middle', source: 'custom', adjacent_ids: ['EX-DEV-erector-spinae-L', 'EX-DEV-erector-spinae-R', 'EX-DEV-tlf-posterior'], shape: { kind: 'parts', parts: [
+    { size: [0.004, 0.06, 0.05], position: [-0.08, 1.115, 0] },
+    { size: [0.004, 0.06, 0.05], position: [0.08, 1.115, 0] },
+    { size: [0.004, 0.1, 0.05], position: [-0.08, 1.28, 0] },
+    { size: [0.004, 0.1, 0.05], position: [0.08, 1.28, 0] },
+  ] } },
+  { id: 'EX-DEV-tlf-anterior', name_zh: '胸腰筋膜前層', name_zh_source: 'naer', name_en: 'Thoracolumbar fascia, anterior layer', name_la: 'Fascia thoracolumbalis (lamina anterior)', layer: 'fascia_shell', region: 'trunk/back', side: 'midline', mesh: 'trunk_fascia_shell.glb#EX-DEV-tlf-anterior', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column', 'EX-DEV-tlf-middle'], shape: { kind: 'parts', parts: [
+    { size: [0.004, 0.14, 0.05], position: [-0.042, 1.06, 0] },
+    { size: [0.004, 0.14, 0.05], position: [0.042, 1.06, 0] },
+  ] } },
+  { id: 'EX-DEV-abdominal-fascia', name_zh: '腹部筋膜', aliases_zh: ['腹橫筋膜'], name_zh_source: 'naer', name_en: 'Abdominal fascia (transversalis)', name_la: 'Fascia transversalis', layer: 'fascia_shell', region: 'trunk/abdomen', side: 'midline', mesh: 'trunk_fascia_shell.glb#EX-DEV-abdominal-fascia', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R'], shape: { kind: 'loft', side: 'front', yMin: 1.0, yMax: 1.14, xMin: -0.055, xMax: 0.055, offset: -0.03, sources: ['EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R', 'EX-DEV-pectoralis-major-L', 'EX-DEV-pectoralis-major-R'] } },
+  { id: 'EX-DEV-rectus-sheath-L', name_zh: '腹直肌鞘', name_zh_source: 'naer', name_en: 'Rectus sheath', name_la: 'Vagina musculi recti abdominis', layer: 'fascia_shell', region: 'trunk/abdomen', side: 'left', mesh: 'trunk_fascia_shell.glb#EX-DEV-rectus-sheath-L', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis'], shape: { kind: 'loft', side: 'front', yMin: 1.07, yMax: 1.145, xMin: -0.06, xMax: -0.002, offset: 0.007, sources: ['EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R', 'EX-DEV-pectoralis-major-L', 'EX-DEV-pectoralis-major-R'] } },
+  { id: 'EX-DEV-rectus-sheath-R', name_zh: '腹直肌鞘', name_zh_source: 'naer', name_en: 'Rectus sheath', name_la: 'Vagina musculi recti abdominis', layer: 'fascia_shell', region: 'trunk/abdomen', side: 'right', mesh: 'trunk_fascia_shell.glb#EX-DEV-rectus-sheath-R', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis'], shape: { kind: 'loft', side: 'front', yMin: 1.07, yMax: 1.145, xMin: 0.002, xMax: 0.06, offset: 0.007, sources: ['EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R', 'EX-DEV-pectoralis-major-L', 'EX-DEV-pectoralis-major-R'] } },
+];
+
+// ---------------------------------------------------------------------------
+// 筋膜線（階段 3, FR-14）：軀幹段；錨點＝結構 id＋表面座標；逐段實證等級
+// 依據 docs/fascia-lines.md：Wilke 2016 逐線等級、Vleeming 吊帶另附出處。
+// ---------------------------------------------------------------------------
+
+const REF_WILKE = { title: 'Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）', url: 'https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf' };
+const REF_AT = { title: 'Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）', url: 'https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians' };
+const REF_VLEEMING = { title: 'Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）', url: 'https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain' };
+
+const FASCIA_LINES = [
+  { id: 'EX-LINE-sbl', framework: 'anatomy-trains', name_zh: '淺背線', name_en: 'Superficial Back Line', side: 'bilateral', color: '#f0a35e', region_scope: ['head_neck', 'trunk'], anchors: [
+    { structure_id: 'EX-DEV-cranium', position: [0, 1.63, -0.086], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.48, -0.09], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.12, -0.09], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-vertebral-column', position: [0, 1.07, -0.048], evidence_to_next: 'strong' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-sfl', framework: 'anatomy-trains', name_zh: '淺前線', name_en: 'Superficial Front Line', side: 'bilateral', color: '#64b5f6', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-sternum', position: [0, 1.36, 0.075], evidence_to_next: 'none' },
+    { structure_id: 'EX-DEV-rectus-abdominis', position: [0, 1.26, 0.0875], evidence_to_next: 'none' },
+    { structure_id: 'EX-DEV-rectus-abdominis', position: [0, 1.0, 0.0875], evidence_to_next: 'none' },
+    { structure_id: 'EX-DEV-pelvis', position: [0, 1.02, 0.155], evidence_to_next: 'none' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-ll', framework: 'anatomy-trains', name_zh: '體側線', name_en: 'Lateral Line', side: 'bilateral', color: '#81c784', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-rib-L', position: [-0.155, 1.3, 0], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-external-oblique-L', position: [-0.135, 1.22, 0.02], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-external-oblique-L', position: [-0.135, 1.0, 0], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-pelvis', position: [-0.16, 1.02, 0], evidence_to_next: 'partial' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-sl', framework: 'anatomy-trains', name_zh: '螺旋線', name_en: 'Spiral Line', side: 'bilateral', color: '#ba68c8', region_scope: ['head_neck', 'trunk'], anchors: [
+    { structure_id: 'EX-DEV-cranium', position: [0.055, 1.65, -0.06], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-rib-R', position: [0.085, 1.31, -0.115], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-external-oblique-L', position: [-0.115, 1.03, 0.065], evidence_to_next: 'partial' },
+    { structure_id: 'EX-DEV-pelvis', position: [-0.105, 1.02, 0.105], evidence_to_next: 'partial' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-ffl', framework: 'anatomy-trains', name_zh: '前功能線', name_en: 'Front Functional Line', side: 'bilateral', color: '#e57373', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-pectoralis-major-R', position: [0.06, 1.26, 0.085], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-rectus-abdominis', position: [0, 1.08, 0.0875], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-pelvis', position: [-0.105, 1.02, 0.105], evidence_to_next: 'strong' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-bfl', framework: 'anatomy-trains', name_zh: '後功能線', name_en: 'Back Functional Line', side: 'bilateral', color: '#4db6ac', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.48, -0.09], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-erector-spinae-L', position: [-0.035, 1.15, -0.09], evidence_to_next: 'strong' },
+    { structure_id: 'EX-DEV-vertebral-column', position: [0, 1.07, -0.048], evidence_to_next: 'strong' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-dfl', framework: 'anatomy-trains', name_zh: '深前線', name_en: 'Deep Front Line', side: 'bilateral', color: '#ffd54f', region_scope: ['head_neck', 'trunk'], anchors: [
+    { structure_id: 'EX-DEV-cervical-vertebrae', position: [0, 1.44, 0.02], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-diaphragm', position: [0, 1.21, 0.097], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-vertebral-column', position: [0, 1.1, 0], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-pelvis', position: [0, 1.02, 0.155], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_WILKE, REF_AT] },
+  { id: 'EX-LINE-po-L', framework: 'vleeming-sling', name_zh: '後斜吊帶', name_en: 'Posterior oblique sling', side: 'left', color: '#ef6c00', region_scope: ['trunk', 'lower_limb'], anchors: [
+    { structure_id: 'EX-DEV-erector-spinae-L', position: [-0.035, 1.46, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.18, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-gluteus-maximus-L', position: [-0.09, 0.985, -0.132], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
+  { id: 'EX-LINE-po-R', framework: 'vleeming-sling', name_zh: '後斜吊帶', name_en: 'Posterior oblique sling', side: 'right', color: '#ef6c00', region_scope: ['trunk', 'lower_limb'], anchors: [
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.46, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-erector-spinae-L', position: [-0.035, 1.18, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-gluteus-maximus-R', position: [0.09, 0.985, -0.132], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
+  { id: 'EX-LINE-ao-L', framework: 'vleeming-sling', name_zh: '前斜吊帶', name_en: 'Anterior oblique sling', side: 'left', color: '#00897b', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-pectoralis-major-L', position: [-0.06, 1.26, 0.085], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-rectus-abdominis', position: [0, 1.08, 0.0875], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-external-oblique-R', position: [0.115, 1.03, 0.065], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
+  { id: 'EX-LINE-ao-R', framework: 'vleeming-sling', name_zh: '前斜吊帶', name_en: 'Anterior oblique sling', side: 'right', color: '#00897b', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-pectoralis-major-R', position: [0.06, 1.26, 0.085], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-rectus-abdominis', position: [0, 1.08, 0.0875], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-external-oblique-L', position: [-0.115, 1.03, 0.065], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
+  { id: 'EX-LINE-ls-L', framework: 'vleeming-sling', name_zh: '縱向吊帶', name_en: 'Longitudinal sling', side: 'left', color: '#5c6bc0', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-erector-spinae-L', position: [-0.035, 1.48, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-erector-spinae-L', position: [-0.035, 1.15, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-vertebral-column', position: [0, 1.07, -0.048], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
+  { id: 'EX-LINE-ls-R', framework: 'vleeming-sling', name_zh: '縱向吊帶', name_en: 'Longitudinal sling', side: 'right', color: '#5c6bc0', region_scope: ['trunk'], anchors: [
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.48, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-erector-spinae-R', position: [0.035, 1.15, -0.09], evidence_to_next: 'not-reviewed' },
+    { structure_id: 'EX-DEV-vertebral-column', position: [0, 1.07, -0.048], evidence_to_next: 'not-reviewed' },
+  ], references: [REF_VLEEMING] },
 ];
 
 function buildGeom(s) {
-  let g;
   const p = s.shape;
+  if (p.kind === 'parts') {
+    // 多片板組合成單一結構（胸腰筋膜中/前層：左右＋腰胸窗）
+    return mergedGeom(
+      p.parts.map((part) => transformGeom(boxPrimitive({ size: part.size }), { position: part.position })),
+    );
+  }
+  if (p.kind === 'loft') {
+    // 包絡 loft：來源幾何取樣成點雲後織殼（構造上不會嵌入來源）
+    const sources = p.sources
+      .map((id) => DEV_STRUCTURES.find((e) => e.id === id))
+      .filter((e) => e && !('sources' in e.shape))
+      .map((e) => ({ name: e.id, ...sampleGeom(buildGeom(e), 0.02) }));
+    return loftedShell(sources, p);
+  }
+  let g;
   if (p.kind === 'sphere') g = spherePrimitive(p);
   else if (p.kind === 'capsule') g = capsulePrimitive(p);
   else if (p.kind === 'box') g = boxPrimitive(p);
@@ -373,12 +640,38 @@ function buildGeom(s) {
 // ---------------------------------------------------------------------------
 
 const REGIONS = ['head_neck', 'trunk', 'upper_limb', 'lower_limb'];
-const LAYERS = ['bone', 'muscle', 'nerve'];
-const DATA_VERSION = 'dev-2';
+const LAYERS = ['bone', 'muscle', 'nerve', 'fascia_shell'];
+const DATA_VERSION = 'dev-3';
 
 mkdirSync(modelsDir, { recursive: true });
 mkdirSync(dataDir, { recursive: true });
 mkdirSync(iconsDir, { recursive: true });
+
+// FR-13 間隙自檢：每個筋膜殼與所有軀幹骨/肌（以及殼彼此）的最小頂點距離 ≥ 2mm，
+// 違反即中止——「不穿出或嵌入肌肉」以數值保證，不靠目視。
+{
+  const shells = DEV_STRUCTURES.filter((s) => s.layer === 'fascia_shell');
+  const others = DEV_STRUCTURES.filter(
+    (s) => s.layer === 'bone' || s.layer === 'muscle' || s.layer === 'nerve',
+  );
+  for (const shell of shells) {
+    const gShell = sampleGeom(buildGeom(shell), 0.015);
+    let worst = { id: '(none)', dist: Infinity, p: null, q: null };
+    for (const other of [...others, ...shells.filter((x) => x.id !== shell.id)]) {
+      const [d, p, q] = minVertexDistance(gShell, sampleGeom(buildGeom(other), 0.015), 0.002);
+      if (d < worst.dist) worst = { id: other.id, dist: d, p, q };
+    }
+    const fmt = (v) => (v ? `(${v.map((x) => x.toFixed(3)).join(', ')})` : '');
+    if (worst.dist < 0.002) {
+      throw new Error(
+        `FR-13 間隙自檢失敗：${shell.id}${fmt(worst.p)} 與 ${worst.id}${fmt(worst.q)} 最小距離 ${(worst.dist * 1000).toFixed(1)}mm < 2mm`,
+      );
+    }
+    console.log(
+      `間隙自檢 ${shell.id}: 最小 ${(worst.dist * 1000).toFixed(1)}mm（對 ${worst.id} ${fmt(worst.q)}）✓`,
+    );
+  }
+}
 
 const manifestFiles = [];
 for (const region of REGIONS) {
@@ -420,6 +713,26 @@ const structuresDoc = {
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
 };
 writeFileSync(join(dataDir, 'structures.json'), JSON.stringify(structuresDoc, null, 2) + '\n');
+
+// 筋膜線資料檔（FR-14）：通過 schemas/fascia-line.schema.json
+const fasciaLinesDoc = {
+  version: DATA_VERSION,
+  lines: [...FASCIA_LINES]
+    .map((line) => ({
+      ...line,
+      anchors: line.anchors.map((a, i) => {
+        // 最後一個錨點沒有「到下一個」的連接，不帶 evidence_to_next
+        if (i === line.anchors.length - 1) {
+          const { evidence_to_next: _drop, ...rest } = a;
+          return rest;
+        }
+        return a;
+      }),
+    }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+};
+writeFileSync(join(dataDir, 'fascia-lines.json'), JSON.stringify(fasciaLinesDoc, null, 2) + '\n');
+console.log(`fascia lines: ${fasciaLinesDoc.lines.length}`);
 
 // ---------------------------------------------------------------------------
 // PWA 圖示（PNG）：深青底 + 圓相（ensō）環，像素級繪製、無外部相依

@@ -1,6 +1,27 @@
 {
-  "version": "dev-2",
+  "version": "dev-3",
   "structures": [
+    {
+      "id": "EX-DEV-abdominal-fascia",
+      "name_zh": "腹部筋膜",
+      "name_zh_source": "naer",
+      "name_en": "Abdominal fascia (transversalis)",
+      "name_la": "Fascia transversalis",
+      "layer": "fascia_shell",
+      "region": "trunk/abdomen",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rectus-abdominis",
+        "EX-DEV-external-oblique-L",
+        "EX-DEV-external-oblique-R"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-abdominal-fascia",
+      "source": "custom",
+      "aliases_zh": [
+        "腹橫筋膜"
+      ]
+    },
     {
       "id": "EX-DEV-biceps-brachii-L",
       "name_zh": "肱二頭肌",
@@ -811,6 +832,38 @@
       "source": "custom"
     },
     {
+      "id": "EX-DEV-rectus-sheath-L",
+      "name_zh": "腹直肌鞘",
+      "name_zh_source": "naer",
+      "name_en": "Rectus sheath",
+      "name_la": "Vagina musculi recti abdominis",
+      "layer": "fascia_shell",
+      "region": "trunk/abdomen",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rectus-abdominis"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-rectus-sheath-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-rectus-sheath-R",
+      "name_zh": "腹直肌鞘",
+      "name_zh_source": "naer",
+      "name_en": "Rectus sheath",
+      "name_la": "Vagina musculi recti abdominis",
+      "layer": "fascia_shell",
+      "region": "trunk/abdomen",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rectus-abdominis"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-rectus-sheath-R",
+      "source": "custom"
+    },
+    {
       "id": "EX-DEV-rib-L",
       "name_zh": "肋骨",
       "name_zh_source": "naer",
@@ -1042,6 +1095,58 @@
         "EX-DEV-tibia-R"
       ],
       "mesh": "lower_limb_nerve.glb#EX-DEV-tibial-nerve-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tlf-anterior",
+      "name_zh": "胸腰筋膜前層",
+      "name_zh_source": "naer",
+      "name_en": "Thoracolumbar fascia, anterior layer",
+      "name_la": "Fascia thoracolumbalis (lamina anterior)",
+      "layer": "fascia_shell",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-vertebral-column",
+        "EX-DEV-tlf-middle"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-tlf-anterior",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tlf-middle",
+      "name_zh": "胸腰筋膜中層",
+      "name_zh_source": "naer",
+      "name_en": "Thoracolumbar fascia, middle layer",
+      "name_la": "Fascia thoracolumbalis (lamina media)",
+      "layer": "fascia_shell",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-erector-spinae-L",
+        "EX-DEV-erector-spinae-R",
+        "EX-DEV-tlf-posterior"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-tlf-middle",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tlf-posterior",
+      "name_zh": "胸腰筋膜後層",
+      "name_zh_source": "naer",
+      "name_en": "Thoracolumbar fascia, posterior layer",
+      "name_la": "Fascia thoracolumbalis (lamina posterior)",
+      "layer": "fascia_shell",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-erector-spinae-L",
+        "EX-DEV-erector-spinae-R"
+      ],
+      "mesh": "trunk_fascia_shell.glb#EX-DEV-tlf-posterior",
       "source": "custom"
     },
     {

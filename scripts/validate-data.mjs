@@ -57,8 +57,9 @@ const manifest = validate(
   join(repoRoot, 'assets', 'models', 'manifest.json'),
   join(repoRoot, 'schemas', 'manifest.schema.json'),
 );
+let fasciaLinesDoc = null;
 if (existsSync(join(repoRoot, 'data', 'fascia-lines.json'))) {
-  validate(
+  fasciaLinesDoc = validate(
     'data/fascia-lines.json',
     join(repoRoot, 'data', 'fascia-lines.json'),
     join(repoRoot, 'schemas', 'fascia-line.schema.json'),
@@ -115,6 +116,40 @@ if (structuresDoc && manifest) {
   const limit = 60 * 1024 * 1024;
   console.log(`✓ 模型總量 ${(totalBytes / 1024).toFixed(1)} KB / 60 MB（NFR-03）`);
   if (totalBytes > limit) fail(`模型總量超過 NFR-03 上限 60MB：${totalBytes}`);
+}
+
+if (fasciaLinesDoc && structuresDoc) {
+  console.log('== 筋膜線交叉一致性 ==');
+  const byId = new Map(structuresDoc.structures.map((s) => [s.id, s]));
+  let lineBad = 0;
+  const lineIds = new Set();
+  for (const line of fasciaLinesDoc.lines) {
+    if (lineIds.has(line.id)) { fail(`筋膜線 id 重複：${line.id}`); lineBad++; }
+    lineIds.add(line.id);
+    line.anchors.forEach((a, i) => {
+      if (!byId.has(a.structure_id)) {
+        fail(`${line.id} 錨點 ${i+1} 參考不存在的結構：${a.structure_id}`);
+        lineBad++;
+      }
+      if (a.position.some((v) => !Number.isFinite(v))) {
+        fail(`${line.id} 錨點 ${i+1} 座標非有限值`);
+        lineBad++;
+      }
+      if (i < line.anchors.length - 1 && !a.evidence_to_next) {
+        fail(`${line.id} 錨點 ${i+1} 缺少 evidence_to_next（每段連接都需標註）`);
+        lineBad++;
+      }
+      if (i === line.anchors.length - 1 && a.evidence_to_next) {
+        fail(`${line.id} 最後錨點不應有 evidence_to_next`);
+        lineBad++;
+      }
+    });
+  }
+  if (lineBad === 0) {
+    console.log(
+      `✓ ${fasciaLinesDoc.lines.length} 條筋膜線：id 無重複、錨點結構皆存在、逐段實證標註完整`,
+    );
+  }
 }
 
 if (failures > 0) {

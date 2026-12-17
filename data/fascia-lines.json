@@ -1,0 +1,668 @@
+{
+  "version": "dev-3",
+  "lines": [
+    {
+      "id": "EX-LINE-ao-L",
+      "framework": "vleeming-sling",
+      "name_zh": "前斜吊帶",
+      "name_en": "Anterior oblique sling",
+      "side": "left",
+      "color": "#00897b",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-pectoralis-major-L",
+          "position": [
+            -0.06,
+            1.26,
+            0.085
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "position": [
+            0,
+            1.08,
+            0.0875
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-R",
+          "position": [
+            0.115,
+            1.03,
+            0.065
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-ao-R",
+      "framework": "vleeming-sling",
+      "name_zh": "前斜吊帶",
+      "name_en": "Anterior oblique sling",
+      "side": "right",
+      "color": "#00897b",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-pectoralis-major-R",
+          "position": [
+            0.06,
+            1.26,
+            0.085
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "position": [
+            0,
+            1.08,
+            0.0875
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "position": [
+            -0.115,
+            1.03,
+            0.065
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-bfl",
+      "framework": "anatomy-trains",
+      "name_zh": "後功能線",
+      "name_en": "Back Functional Line",
+      "side": "bilateral",
+      "color": "#4db6ac",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.48,
+            -0.09
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "position": [
+            -0.035,
+            1.15,
+            -0.09
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "position": [
+            0,
+            1.07,
+            -0.048
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-dfl",
+      "framework": "anatomy-trains",
+      "name_zh": "深前線",
+      "name_en": "Deep Front Line",
+      "side": "bilateral",
+      "color": "#ffd54f",
+      "region_scope": [
+        "head_neck",
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-cervical-vertebrae",
+          "position": [
+            0,
+            1.44,
+            0.02
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-diaphragm",
+          "position": [
+            0,
+            1.21,
+            0.097
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "position": [
+            0,
+            1.1,
+            0
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "position": [
+            0,
+            1.02,
+            0.155
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-ffl",
+      "framework": "anatomy-trains",
+      "name_zh": "前功能線",
+      "name_en": "Front Functional Line",
+      "side": "bilateral",
+      "color": "#e57373",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-pectoralis-major-R",
+          "position": [
+            0.06,
+            1.26,
+            0.085
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "position": [
+            0,
+            1.08,
+            0.0875
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "position": [
+            -0.105,
+            1.02,
+            0.105
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-ll",
+      "framework": "anatomy-trains",
+      "name_zh": "體側線",
+      "name_en": "Lateral Line",
+      "side": "bilateral",
+      "color": "#81c784",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-rib-L",
+          "position": [
+            -0.155,
+            1.3,
+            0
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "position": [
+            -0.135,
+            1.22,
+            0.02
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "position": [
+            -0.135,
+            1,
+            0
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "position": [
+            -0.16,
+            1.02,
+            0
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-ls-L",
+      "framework": "vleeming-sling",
+      "name_zh": "縱向吊帶",
+      "name_en": "Longitudinal sling",
+      "side": "left",
+      "color": "#5c6bc0",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "position": [
+            -0.035,
+            1.48,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "position": [
+            -0.035,
+            1.15,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "position": [
+            0,
+            1.07,
+            -0.048
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-ls-R",
+      "framework": "vleeming-sling",
+      "name_zh": "縱向吊帶",
+      "name_en": "Longitudinal sling",
+      "side": "right",
+      "color": "#5c6bc0",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.48,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.15,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "position": [
+            0,
+            1.07,
+            -0.048
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-po-L",
+      "framework": "vleeming-sling",
+      "name_zh": "後斜吊帶",
+      "name_en": "Posterior oblique sling",
+      "side": "left",
+      "color": "#ef6c00",
+      "region_scope": [
+        "trunk",
+        "lower_limb"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "position": [
+            -0.035,
+            1.46,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.18,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-L",
+          "position": [
+            -0.09,
+            0.985,
+            -0.132
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-po-R",
+      "framework": "vleeming-sling",
+      "name_zh": "後斜吊帶",
+      "name_en": "Posterior oblique sling",
+      "side": "right",
+      "color": "#ef6c00",
+      "region_scope": [
+        "trunk",
+        "lower_limb"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.46,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "position": [
+            -0.035,
+            1.18,
+            -0.09
+          ],
+          "evidence_to_next": "not-reviewed"
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-R",
+          "position": [
+            0.09,
+            0.985,
+            -0.132
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Vleeming et al. 1995 — 肌筋膜吊帶（physio-pedia 整理）",
+          "url": "https://www.physio-pedia.com/Anatomy_Slings_and_Their_Relationship_to_Low_Back_Pain"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-sbl",
+      "framework": "anatomy-trains",
+      "name_zh": "淺背線",
+      "name_en": "Superficial Back Line",
+      "side": "bilateral",
+      "color": "#f0a35e",
+      "region_scope": [
+        "head_neck",
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-cranium",
+          "position": [
+            0,
+            1.63,
+            -0.086
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.48,
+            -0.09
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "position": [
+            0.035,
+            1.12,
+            -0.09
+          ],
+          "evidence_to_next": "strong"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "position": [
+            0,
+            1.07,
+            -0.048
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-sfl",
+      "framework": "anatomy-trains",
+      "name_zh": "淺前線",
+      "name_en": "Superficial Front Line",
+      "side": "bilateral",
+      "color": "#64b5f6",
+      "region_scope": [
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-sternum",
+          "position": [
+            0,
+            1.36,
+            0.075
+          ],
+          "evidence_to_next": "none"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "position": [
+            0,
+            1.26,
+            0.0875
+          ],
+          "evidence_to_next": "none"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "position": [
+            0,
+            1,
+            0.0875
+          ],
+          "evidence_to_next": "none"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "position": [
+            0,
+            1.02,
+            0.155
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    },
+    {
+      "id": "EX-LINE-sl",
+      "framework": "anatomy-trains",
+      "name_zh": "螺旋線",
+      "name_en": "Spiral Line",
+      "side": "bilateral",
+      "color": "#ba68c8",
+      "region_scope": [
+        "head_neck",
+        "trunk"
+      ],
+      "anchors": [
+        {
+          "structure_id": "EX-DEV-cranium",
+          "position": [
+            0.055,
+            1.65,
+            -0.06
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-rib-R",
+          "position": [
+            0.085,
+            1.31,
+            -0.115
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "position": [
+            -0.115,
+            1.03,
+            0.065
+          ],
+          "evidence_to_next": "partial"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "position": [
+            -0.105,
+            1.02,
+            0.105
+          ]
+        }
+      ],
+      "references": [
+        {
+          "title": "Wilke et al. 2016, Arch Phys Med Rehabil 97:454-461（肌筋膜經線系統性回顧）",
+          "url": "https://www.anatomytrains.com/wp-content/uploads/2016/05/wilke-pdf.pdf"
+        },
+        {
+          "title": "Anatomy Trains — Myofascial Meridians（肌筋膜經線圖）",
+          "url": "https://watch.anatomytrains.com/anatomy-trains-myofascial-meridians"
+        }
+      ]
+    }
+  ]
+}

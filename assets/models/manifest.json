@@ -1,5 +1,5 @@
 {
-  "version": "dev-2",
+  "version": "dev-3",
   "license": "CC-BY-SA-4.0",
   "files": [
     {
@@ -77,6 +77,21 @@
       "triangles": 672,
       "structure_ids": [
         "EX-DEV-spinal-cord"
+      ]
+    },
+    {
+      "path": "trunk_fascia_shell.glb",
+      "region": "trunk",
+      "layer": "fascia_shell",
+      "bytes": 62152,
+      "triangles": 2880,
+      "structure_ids": [
+        "EX-DEV-abdominal-fascia",
+        "EX-DEV-rectus-sheath-L",
+        "EX-DEV-rectus-sheath-R",
+        "EX-DEV-tlf-anterior",
+        "EX-DEV-tlf-middle",
+        "EX-DEV-tlf-posterior"
       ]
     },
     {
