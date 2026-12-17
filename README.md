@@ -52,7 +52,7 @@ scripts/           validate-data.mjs（npm run validate:data）
 | --- | --- | --- |
 | 1 MVP 骨骼與肌肉透視 | FR-01～09＋PWA | ✅ 完成（示意模型驗收；NFR-01/02 待實機量測）— `docs/acceptance-stage1.md` |
 | 2 進階透視與神經 | FR-10～12 | ✅ 完成（示意模型驗收；10 秒旋轉目視與 NFR-01/02 待實機）— `docs/acceptance-stage2.md` |
-| 3 筋膜層（軀幹先行） | FR-13～14 | 未開始 |
+| 3 軀幹筋膜殼與筋膜線 | FR-13～14 | ✅ 完成（示意模型驗收；殼不嵌入由數值自檢證明、截圖目視與 NFR-01/02 待實機）— `docs/acceptance-stage3.md` |
 | 4 意象訓練模式 | FR-15～18、21～22 | 未開始 |
 | 5 姿勢與動作 | FR-19～20 | 未開始 |
 

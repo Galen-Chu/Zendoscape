@@ -1,16 +1,21 @@
 # 資料管線現況報告（步驟 8 產出）
 
-日期：2026-12-17（階段 2 更新）　管線版本：開發示意資料 `dev-2`
+日期：2026-12-17（階段 3 更新）　管線版本：開發示意資料 `dev-3`
 
 ## 摘要
 
 本機未安裝 Blender，且尚未取得 Z-Anatomy 來源檔，因此真實模型管線（`docs/asset-pipeline.md`
 步驟 1–7）以**腳本交付、未執行**；目前 repo 內的模型與資料由 `pipeline/dev/gen-dev-models.mjs`
-產生的**開發示意模型**取代，讓 FR-01～FR-12 可以端到端開發與驗收。應用程式偵測到
+產生的**開發示意模型**取代，讓 FR-01～FR-14 可以端到端開發與驗收。應用程式偵測到
 manifest 版本以 `dev` 開頭時，會在畫面上顯示「示意模型」橫幅。
 
-`dev-2` 新增**神經層**（FR-12）：15 個結構（腦、腦幹、脊髓、迷走神經、臂神經叢、
-正中神經、坐骨神經、股神經、脛神經等），4 個神經 glb；骨/肌模型與 `dev-1` 相同。
+`dev-3` 新增**軀幹筋膜殼與筋膜線**（FR-13/14）：6 個筋膜殼結構（胸腰筋膜後/中/前層、
+腹部筋膜、腹直肌鞘左右）與 13 條筋膜線（Anatomy Trains 7 條＋Vleeming 吊帶 3 條×左右）。
+殼以**外包絡斷面（envelope loft）**產生：對來源結構取樣點雲，逐 y 切片、逐 x 分箱取
+極值 z 後向外偏移——由構造保證在所有肌肉/骨骼/神經之外；產生器並內建**數值淨空自檢**
+（殼頂點與全部 bone/muscle/nerve 結構及他殼的最短距離 ≥2mm，違反即中止不輸出），
+本版實測最小淨空：後層 12.0mm、中層 9.4mm、前層 2.3mm、腹部筋膜 2.9mm、鞘全過
+（ADR-017）。線資料見 `data/fascia-lines.json`（逐段實證等級，Wilke et al. 2016）。
 
 ## 檔案大小（實測）
 
@@ -22,17 +27,20 @@ manifest 版本以 `dev` 開頭時，會在畫面上顯示「示意模型」橫�
 | trunk_bone.glb | 74,908 | 3,708 | 5 |
 | trunk_muscle.glb | 55,472 | 2,524 | 8 |
 | trunk_nerve.glb | 13,816 | 672 | 1 |
+| trunk_fascia_shell.glb | 62,152 | 2,880 | 6 |
 | upper_limb_bone.glb | 59,816 | 2,736 | 8 |
 | upper_limb_muscle.glb | 98,744 | 4,928 | 6 |
 | upper_limb_nerve.glb | 71,344 | 3,584 | 4 |
 | lower_limb_bone.glb | 128,284 | 6,296 | 10 |
 | lower_limb_muscle.glb | 153,420 | 7,616 | 10 |
 | lower_limb_nerve.glb | 82,092 | 4,032 | 6 |
-| **合計（12 glb，manifest 計量）** | **865.3 KB** | **43,488** | **67** |
+| **合計（13 glb，manifest 計量）** | **926.0 KB** | **46,368** | **73** |
 
-- NFR-03 上限 60 MB → **佔用 1.4%**，餘裕充足（真實模型減面後預估 15–40 MB）。
-- `data/structures.json`：67 結構（骨 26、肌肉 26、神經 15），全數通過
+- NFR-03 上限 60 MB → **佔用 1.5%**，餘裕充足（真實模型減面後預估 15–40 MB）。
+- `data/structures.json`：73 結構（骨 26、肌肉 26、神經 15、筋膜殼 6），全數通過
   `schemas/structure.schema.json` 與交叉一致性檢查（`npm run validate:data`）。
+- `data/fascia-lines.json`：13 條線（`dev-3`），全數通過 `schemas/fascia-line.schema.json`
+  與交叉一致性（錨點結構存在、逐段實證、末段無 evidence）。
 - 未對照結構數（步驟 2 的 unmatched）：不適用——示意資料的 id 全部為自建 `EX-DEV-*`。
 
 ## 真實管線待辦（取得 Blender＋Z-Anatomy 後）
