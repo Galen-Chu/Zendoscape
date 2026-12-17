@@ -1,5 +1,5 @@
 {
-  "version": "dev-1",
+  "version": "dev-2",
   "license": "CC-BY-SA-4.0",
   "files": [
     {
@@ -23,6 +23,19 @@
       "structure_ids": [
         "EX-DEV-sternocleidomastoid-L",
         "EX-DEV-sternocleidomastoid-R"
+      ]
+    },
+    {
+      "path": "head_neck_nerve.glb",
+      "region": "head_neck",
+      "layer": "nerve",
+      "bytes": 63020,
+      "triangles": 3136,
+      "structure_ids": [
+        "EX-DEV-brain",
+        "EX-DEV-brainstem",
+        "EX-DEV-vagus-nerve-L",
+        "EX-DEV-vagus-nerve-R"
       ]
     },
     {
@@ -57,6 +70,16 @@
       ]
     },
     {
+      "path": "trunk_nerve.glb",
+      "region": "trunk",
+      "layer": "nerve",
+      "bytes": 13816,
+      "triangles": 672,
+      "structure_ids": [
+        "EX-DEV-spinal-cord"
+      ]
+    },
+    {
       "path": "upper_limb_bone.glb",
       "region": "upper_limb",
       "layer": "bone",
@@ -86,6 +109,19 @@
         "EX-DEV-deltoid-R",
         "EX-DEV-triceps-brachii-L",
         "EX-DEV-triceps-brachii-R"
+      ]
+    },
+    {
+      "path": "upper_limb_nerve.glb",
+      "region": "upper_limb",
+      "layer": "nerve",
+      "bytes": 71344,
+      "triangles": 3584,
+      "structure_ids": [
+        "EX-DEV-brachial-plexus-L",
+        "EX-DEV-brachial-plexus-R",
+        "EX-DEV-median-nerve-L",
+        "EX-DEV-median-nerve-R"
       ]
     },
     {
@@ -124,6 +160,21 @@
         "EX-DEV-iliopsoas-R",
         "EX-DEV-quadriceps-femoris-L",
         "EX-DEV-quadriceps-femoris-R"
+      ]
+    },
+    {
+      "path": "lower_limb_nerve.glb",
+      "region": "lower_limb",
+      "layer": "nerve",
+      "bytes": 82092,
+      "triangles": 4032,
+      "structure_ids": [
+        "EX-DEV-femoral-nerve-L",
+        "EX-DEV-femoral-nerve-R",
+        "EX-DEV-sciatic-nerve-L",
+        "EX-DEV-sciatic-nerve-R",
+        "EX-DEV-tibial-nerve-L",
+        "EX-DEV-tibial-nerve-R"
       ]
     }
   ]

@@ -272,7 +272,8 @@ function buildGlb(namedGeoms) {
 }
 
 // ---------------------------------------------------------------------------
-// 開發資料集：47 筆示意結構（名稱為常見解剖名詞，形狀為幾何示意）
+// 開發資料集：示意結構（名稱為常見解剖名詞，形狀為幾何示意）
+// 骨＋肌 52 筆（階段 1）、神經 16 筆（階段 2, FR-12）
 // ---------------------------------------------------------------------------
 
 const D2R = Math.PI / 180;
@@ -338,6 +339,22 @@ const DEV_STRUCTURES = [
   { id: 'EX-DEV-hamstrings-R', name_zh: '腿後肌群', name_zh_source: 'cnterm-converted', aliases_zh: ['膕旁肌', '大腿後側肌群'], name_en: 'Hamstrings', name_la: 'Musculi ischiocrurales', layer: 'muscle', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-hamstrings-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.036, length: 0.28 }, t: { position: [0.088, 0.76, -0.045], rotation: [0, 0, -4 * D2R] } },
   { id: 'EX-DEV-gastrocnemius-L', name_zh: '腓腸肌', name_zh_source: 'naer', name_en: 'Gastrocnemius', name_la: 'Musculus gastrocnemius', layer: 'muscle', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-gastrocnemius-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.043, length: 0.13 }, t: { position: [-0.085, 0.315, -0.03] } },
   { id: 'EX-DEV-gastrocnemius-R', name_zh: '腓腸肌', name_zh_source: 'naer', name_en: 'Gastrocnemius', name_la: 'Musculus gastrocnemius', layer: 'muscle', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-gastrocnemius-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.043, length: 0.13 }, t: { position: [0.085, 0.315, -0.03] } },
+  // ---- 神經（階段 2, FR-12：中樞＋主要周邊，細管示意） ----
+  { id: 'EX-DEV-brain', name_zh: '腦', name_zh_source: 'naer', name_en: 'Brain', name_la: 'Encephalon', layer: 'nerve', region: 'head_neck/head', side: 'midline', mesh: 'head_neck_nerve.glb#EX-DEV-brain', source: 'custom', adjacent_ids: ['EX-DEV-cranium', 'EX-DEV-brainstem'], shape: { kind: 'sphere', radius: 0.072 }, t: { position: [0, 1.635, 0.004] } },
+  { id: 'EX-DEV-brainstem', name_zh: '腦幹', name_zh_source: 'naer', name_en: 'Brainstem', name_la: 'Truncus encephali', layer: 'nerve', region: 'head_neck/head', side: 'midline', mesh: 'head_neck_nerve.glb#EX-DEV-brainstem', source: 'custom', adjacent_ids: ['EX-DEV-brain', 'EX-DEV-spinal-cord'], shape: { kind: 'capsule', radius: 0.013, length: 0.09 }, t: { position: [0, 1.53, -0.018] } },
+  { id: 'EX-DEV-vagus-nerve-L', name_zh: '迷走神經', name_zh_source: 'naer', name_en: 'Vagus nerve', name_la: 'Nervus vagus', layer: 'nerve', region: 'head_neck/neck', side: 'left', mesh: 'head_neck_nerve.glb#EX-DEV-vagus-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-brainstem', 'EX-DEV-cervical-vertebrae'], shape: { kind: 'capsule', radius: 0.006, length: 0.18 }, t: { position: [-0.017, 1.4, 0.012], rotation: [0, 0, -4 * D2R] } },
+  { id: 'EX-DEV-vagus-nerve-R', name_zh: '迷走神經', name_zh_source: 'naer', name_en: 'Vagus nerve', name_la: 'Nervus vagus', layer: 'nerve', region: 'head_neck/neck', side: 'right', mesh: 'head_neck_nerve.glb#EX-DEV-vagus-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-brainstem', 'EX-DEV-cervical-vertebrae'], shape: { kind: 'capsule', radius: 0.006, length: 0.18 }, t: { position: [0.017, 1.4, 0.012], rotation: [0, 0, 4 * D2R] } },
+  { id: 'EX-DEV-spinal-cord', name_zh: '脊髓', name_zh_source: 'naer', name_en: 'Spinal cord', name_la: 'Medulla spinalis', layer: 'nerve', region: 'trunk/back', side: 'midline', mesh: 'trunk_nerve.glb#EX-DEV-spinal-cord', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column', 'EX-DEV-brainstem'], shape: { kind: 'capsule', radius: 0.009, length: 0.42 }, t: { position: [0, 1.29, -0.028] } },
+  { id: 'EX-DEV-brachial-plexus-L', name_zh: '臂神經叢', name_zh_source: 'naer', name_en: 'Brachial plexus', name_la: 'Plexus brachialis', layer: 'nerve', region: 'upper_limb/shoulder', side: 'left', mesh: 'upper_limb_nerve.glb#EX-DEV-brachial-plexus-L', source: 'custom', adjacent_ids: ['EX-DEV-cervical-vertebrae', 'EX-DEV-clavicle-L'], shape: { kind: 'sphere', radius: 0.026, scale: [0.8, 1, 1] }, t: { position: [-0.125, 1.395, -0.008] } },
+  { id: 'EX-DEV-brachial-plexus-R', name_zh: '臂神經叢', name_zh_source: 'naer', name_en: 'Brachial plexus', name_la: 'Plexus brachialis', layer: 'nerve', region: 'upper_limb/shoulder', side: 'right', mesh: 'upper_limb_nerve.glb#EX-DEV-brachial-plexus-R', source: 'custom', adjacent_ids: ['EX-DEV-cervical-vertebrae', 'EX-DEV-clavicle-R'], shape: { kind: 'sphere', radius: 0.026, scale: [0.8, 1, 1] }, t: { position: [0.125, 1.395, -0.008] } },
+  { id: 'EX-DEV-median-nerve-L', name_zh: '正中神經', name_zh_source: 'naer', name_en: 'Median nerve', name_la: 'Nervus medianus', layer: 'nerve', region: 'upper_limb/arm', side: 'left', mesh: 'upper_limb_nerve.glb#EX-DEV-median-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-brachial-plexus-L', 'EX-DEV-humerus-L'], shape: { kind: 'capsule', radius: 0.005, length: 0.4 }, t: { position: [-0.203, 1.11, 0.022], rotation: [0, 0, -13 * D2R] } },
+  { id: 'EX-DEV-median-nerve-R', name_zh: '正中神經', name_zh_source: 'naer', name_en: 'Median nerve', name_la: 'Nervus medianus', layer: 'nerve', region: 'upper_limb/arm', side: 'right', mesh: 'upper_limb_nerve.glb#EX-DEV-median-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-brachial-plexus-R', 'EX-DEV-humerus-R'], shape: { kind: 'capsule', radius: 0.005, length: 0.4 }, t: { position: [0.203, 1.11, 0.022], rotation: [0, 0, 13 * D2R] } },
+  { id: 'EX-DEV-sciatic-nerve-L', name_zh: '坐骨神經', name_zh_source: 'naer', name_en: 'Sciatic nerve', name_la: 'Nervus ischiadicus', layer: 'nerve', region: 'lower_limb/thigh', side: 'left', mesh: 'lower_limb_nerve.glb#EX-DEV-sciatic-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-L'], shape: { kind: 'capsule', radius: 0.007, length: 0.34 }, t: { position: [-0.096, 0.77, -0.032], rotation: [0, 0, 4 * D2R] } },
+  { id: 'EX-DEV-sciatic-nerve-R', name_zh: '坐骨神經', name_zh_source: 'naer', name_en: 'Sciatic nerve', name_la: 'Nervus ischiadicus', layer: 'nerve', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_nerve.glb#EX-DEV-sciatic-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-R'], shape: { kind: 'capsule', radius: 0.007, length: 0.34 }, t: { position: [0.096, 0.77, -0.032], rotation: [0, 0, -4 * D2R] } },
+  { id: 'EX-DEV-femoral-nerve-L', name_zh: '股神經', name_zh_source: 'naer', name_en: 'Femoral nerve', name_la: 'Nervus femoralis', layer: 'nerve', region: 'lower_limb/thigh', side: 'left', mesh: 'lower_limb_nerve.glb#EX-DEV-femoral-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-iliopsoas-L', 'EX-DEV-femur-L'], shape: { kind: 'capsule', radius: 0.005, length: 0.26 }, t: { position: [-0.072, 0.81, 0.052], rotation: [0, 0, 5 * D2R] } },
+  { id: 'EX-DEV-femoral-nerve-R', name_zh: '股神經', name_zh_source: 'naer', name_en: 'Femoral nerve', name_la: 'Nervus femoralis', layer: 'nerve', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_nerve.glb#EX-DEV-femoral-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-iliopsoas-R', 'EX-DEV-femur-R'], shape: { kind: 'capsule', radius: 0.005, length: 0.26 }, t: { position: [0.072, 0.81, 0.052], rotation: [0, 0, -5 * D2R] } },
+  { id: 'EX-DEV-tibial-nerve-L', name_zh: '脛神經', name_zh_source: 'naer', name_en: 'Tibial nerve', name_la: 'Nervus tibialis', layer: 'nerve', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_nerve.glb#EX-DEV-tibial-nerve-L', source: 'custom', adjacent_ids: ['EX-DEV-sciatic-nerve-L', 'EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.005, length: 0.3 }, t: { position: [-0.09, 0.34, -0.025] } },
+  { id: 'EX-DEV-tibial-nerve-R', name_zh: '脛神經', name_zh_source: 'naer', name_en: 'Tibial nerve', name_la: 'Nervus tibialis', layer: 'nerve', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_nerve.glb#EX-DEV-tibial-nerve-R', source: 'custom', adjacent_ids: ['EX-DEV-sciatic-nerve-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.005, length: 0.3 }, t: { position: [0.09, 0.34, -0.025] } },
 ];
 
 function buildGeom(s) {
@@ -356,7 +373,8 @@ function buildGeom(s) {
 // ---------------------------------------------------------------------------
 
 const REGIONS = ['head_neck', 'trunk', 'upper_limb', 'lower_limb'];
-const LAYERS = ['bone', 'muscle'];
+const LAYERS = ['bone', 'muscle', 'nerve'];
+const DATA_VERSION = 'dev-2';
 
 mkdirSync(modelsDir, { recursive: true });
 mkdirSync(dataDir, { recursive: true });
@@ -385,14 +403,14 @@ for (const region of REGIONS) {
 }
 
 const manifest = {
-  version: 'dev-1',
+  version: DATA_VERSION,
   license: 'CC-BY-SA-4.0',
   files: manifestFiles,
 };
 writeFileSync(join(modelsDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
 const structuresDoc = {
-  version: 'dev-1',
+  version: DATA_VERSION,
   structures: [...DEV_STRUCTURES]
     .map(({ shape, t, ...record }) => {
       const out = { id: record.id, name_zh: record.name_zh ?? '', name_zh_source: record.name_zh_source, name_en: record.name_en, name_la: record.name_la, layer: record.layer, region: record.region, side: record.side, parent_id: record.parent_id ?? null, adjacent_ids: record.adjacent_ids ?? [], mesh: record.mesh, source: record.source };

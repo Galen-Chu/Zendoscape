@@ -1,5 +1,5 @@
 {
-  "version": "dev-1",
+  "version": "dev-2",
   "structures": [
     {
       "id": "EX-DEV-biceps-brachii-L",
@@ -31,6 +31,74 @@
         "EX-DEV-humerus-R"
       ],
       "mesh": "upper_limb_muscle.glb#EX-DEV-biceps-brachii-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-brachial-plexus-L",
+      "name_zh": "臂神經叢",
+      "name_zh_source": "naer",
+      "name_en": "Brachial plexus",
+      "name_la": "Plexus brachialis",
+      "layer": "nerve",
+      "region": "upper_limb/shoulder",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-cervical-vertebrae",
+        "EX-DEV-clavicle-L"
+      ],
+      "mesh": "upper_limb_nerve.glb#EX-DEV-brachial-plexus-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-brachial-plexus-R",
+      "name_zh": "臂神經叢",
+      "name_zh_source": "naer",
+      "name_en": "Brachial plexus",
+      "name_la": "Plexus brachialis",
+      "layer": "nerve",
+      "region": "upper_limb/shoulder",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-cervical-vertebrae",
+        "EX-DEV-clavicle-R"
+      ],
+      "mesh": "upper_limb_nerve.glb#EX-DEV-brachial-plexus-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-brain",
+      "name_zh": "腦",
+      "name_zh_source": "naer",
+      "name_en": "Brain",
+      "name_la": "Encephalon",
+      "layer": "nerve",
+      "region": "head_neck/head",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-cranium",
+        "EX-DEV-brainstem"
+      ],
+      "mesh": "head_neck_nerve.glb#EX-DEV-brain",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-brainstem",
+      "name_zh": "腦幹",
+      "name_zh_source": "naer",
+      "name_en": "Brainstem",
+      "name_la": "Truncus encephali",
+      "layer": "nerve",
+      "region": "head_neck/head",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-brain",
+        "EX-DEV-spinal-cord"
+      ],
+      "mesh": "head_neck_nerve.glb#EX-DEV-brainstem",
       "source": "custom"
     },
     {
@@ -212,6 +280,40 @@
         "EX-DEV-rectus-abdominis"
       ],
       "mesh": "trunk_muscle.glb#EX-DEV-external-oblique-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-femoral-nerve-L",
+      "name_zh": "股神經",
+      "name_zh_source": "naer",
+      "name_en": "Femoral nerve",
+      "name_la": "Nervus femoralis",
+      "layer": "nerve",
+      "region": "lower_limb/thigh",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-iliopsoas-L",
+        "EX-DEV-femur-L"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-femoral-nerve-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-femoral-nerve-R",
+      "name_zh": "股神經",
+      "name_zh_source": "naer",
+      "name_en": "Femoral nerve",
+      "name_la": "Nervus femoralis",
+      "layer": "nerve",
+      "region": "lower_limb/thigh",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-iliopsoas-R",
+        "EX-DEV-femur-R"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-femoral-nerve-R",
       "source": "custom"
     },
     {
@@ -539,6 +641,40 @@
       "source": "custom"
     },
     {
+      "id": "EX-DEV-median-nerve-L",
+      "name_zh": "正中神經",
+      "name_zh_source": "naer",
+      "name_en": "Median nerve",
+      "name_la": "Nervus medianus",
+      "layer": "nerve",
+      "region": "upper_limb/arm",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-brachial-plexus-L",
+        "EX-DEV-humerus-L"
+      ],
+      "mesh": "upper_limb_nerve.glb#EX-DEV-median-nerve-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-median-nerve-R",
+      "name_zh": "正中神經",
+      "name_zh_source": "naer",
+      "name_en": "Median nerve",
+      "name_la": "Nervus medianus",
+      "layer": "nerve",
+      "region": "upper_limb/arm",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-brachial-plexus-R",
+        "EX-DEV-humerus-R"
+      ],
+      "mesh": "upper_limb_nerve.glb#EX-DEV-median-nerve-R",
+      "source": "custom"
+    },
+    {
       "id": "EX-DEV-patella-L",
       "name_zh": "髕骨",
       "name_zh_source": "naer",
@@ -741,6 +877,57 @@
       "source": "custom"
     },
     {
+      "id": "EX-DEV-sciatic-nerve-L",
+      "name_zh": "坐骨神經",
+      "name_zh_source": "naer",
+      "name_en": "Sciatic nerve",
+      "name_la": "Nervus ischiadicus",
+      "layer": "nerve",
+      "region": "lower_limb/thigh",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-L"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-sciatic-nerve-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-sciatic-nerve-R",
+      "name_zh": "坐骨神經",
+      "name_zh_source": "naer",
+      "name_en": "Sciatic nerve",
+      "name_la": "Nervus ischiadicus",
+      "layer": "nerve",
+      "region": "lower_limb/thigh",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-R"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-sciatic-nerve-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-spinal-cord",
+      "name_zh": "脊髓",
+      "name_zh_source": "naer",
+      "name_en": "Spinal cord",
+      "name_la": "Medulla spinalis",
+      "layer": "nerve",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-vertebral-column",
+        "EX-DEV-brainstem"
+      ],
+      "mesh": "trunk_nerve.glb#EX-DEV-spinal-cord",
+      "source": "custom"
+    },
+    {
       "id": "EX-DEV-sternocleidomastoid-L",
       "name_zh": "胸鎖乳突肌",
       "name_zh_source": "naer",
@@ -824,6 +1011,40 @@
       "source": "custom"
     },
     {
+      "id": "EX-DEV-tibial-nerve-L",
+      "name_zh": "脛神經",
+      "name_zh_source": "naer",
+      "name_en": "Tibial nerve",
+      "name_la": "Nervus tibialis",
+      "layer": "nerve",
+      "region": "lower_limb/leg",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sciatic-nerve-L",
+        "EX-DEV-tibia-L"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-tibial-nerve-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tibial-nerve-R",
+      "name_zh": "脛神經",
+      "name_zh_source": "naer",
+      "name_en": "Tibial nerve",
+      "name_la": "Nervus tibialis",
+      "layer": "nerve",
+      "region": "lower_limb/leg",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sciatic-nerve-R",
+        "EX-DEV-tibia-R"
+      ],
+      "mesh": "lower_limb_nerve.glb#EX-DEV-tibial-nerve-R",
+      "source": "custom"
+    },
+    {
       "id": "EX-DEV-triceps-brachii-L",
       "name_zh": "肱三頭肌",
       "name_zh_source": "naer",
@@ -853,6 +1074,40 @@
         "EX-DEV-humerus-R"
       ],
       "mesh": "upper_limb_muscle.glb#EX-DEV-triceps-brachii-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-vagus-nerve-L",
+      "name_zh": "迷走神經",
+      "name_zh_source": "naer",
+      "name_en": "Vagus nerve",
+      "name_la": "Nervus vagus",
+      "layer": "nerve",
+      "region": "head_neck/neck",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-brainstem",
+        "EX-DEV-cervical-vertebrae"
+      ],
+      "mesh": "head_neck_nerve.glb#EX-DEV-vagus-nerve-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-vagus-nerve-R",
+      "name_zh": "迷走神經",
+      "name_zh_source": "naer",
+      "name_en": "Vagus nerve",
+      "name_la": "Nervus vagus",
+      "layer": "nerve",
+      "region": "head_neck/neck",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-brainstem",
+        "EX-DEV-cervical-vertebrae"
+      ],
+      "mesh": "head_neck_nerve.glb#EX-DEV-vagus-nerve-R",
       "source": "custom"
     },
     {
