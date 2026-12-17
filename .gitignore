@@ -1,0 +1,35 @@
+# 依賴與產物
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# 日誌
+logs/
+*.log
+npm-debug.log*
+
+# 環境與編輯器
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace
+
+# 管線中間產物（原始模型與快取不進 repo；成果 glb/manifest 會提交）
+pipeline/.cache/
+pipeline/downloads/
+pipeline/source/
+pipeline/staging/
+pipeline/inventory.csv
+pipeline/id_map.csv
+pipeline/classified.csv
+pipeline/unmatched.csv
+pipeline/replacements.csv
+pipeline/terms/data/
+pipeline/terms_todo.csv
+
+# 測試覆蓋率
+coverage/

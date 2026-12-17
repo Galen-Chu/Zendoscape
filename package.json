@@ -1,0 +1,18 @@
+{
+  "name": "zendoscape",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Zendoscape：網頁版 3D 人體透視解剖檢視器（頂層：資料驗證與開發資料產生）",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gen:dev": "node pipeline/dev/gen-dev-models.mjs",
+    "validate:data": "node scripts/validate-data.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}
