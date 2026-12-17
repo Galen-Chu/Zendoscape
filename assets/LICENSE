@@ -1,0 +1,29 @@
+Zendoscape 3D model assets
+==========================
+
+All files under this assets/ directory, and any geometry derived from them
+(including the custom fascia shells built from Z-Anatomy muscle surfaces),
+are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0).
+
+  Human-readable summary: https://creativecommons.org/licenses/by-sa/4.0/
+  Full legal code:        https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+TODO for the developer: download the full legal code from the URL above and
+place it in this directory as LEGALCODE.txt before any public release.
+
+These assets are adapted from:
+
+  - Z-Anatomy (CC BY-SA 4.0)
+    https://github.com/Z-Anatomy/Models-of-human-anatomy
+  - BodyParts3D, (c) The Database Center for Life Science (DBCLS)
+    https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+    Licensed CC BY 4.0 per the DBCLS site at the time of writing
+    (older file headers state CC BY-SA 2.1 Japan).
+
+Changes made: reorganized into region x layer files, mesh decimation and
+repair, renaming to FMA identifiers, Draco compression, and addition of
+custom fascia geometry.
+
+The application source code is licensed separately under the MIT License
+(see ../LICENSE).

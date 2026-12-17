@@ -1,0 +1,486 @@
+#!/usr/bin/env node
+/**
+ * 開發用示意模型產生器（dev proxy models）
+ *
+ * 產出：
+ *   - assets/models/{region}_{layer}.glb   開發用示意網格（EX-DEV- 節點）
+ *   - assets/models/manifest.json          通過 schemas/manifest.schema.json
+ *   - data/structures.json                 通過 schemas/structure.schema.json
+ *   - apps/web/public/icons/*.png          PWA 圖示
+ *
+ * 這些模型是「幾何示意」：以簡單幾何形（球、膠囊、盒、環）擺出人形，
+ * 只用於開發與驗收透視檢視、圖層、拾取等機制，不含任何真實解剖形狀
+ * （NFR-06 的真實模型由 pipeline/blender/ + pipeline/compress/ 從
+ * Z-Anatomy 產出後取代本產物）。
+ *
+ * 確定性：不輸出時間戳、排序固定，同輸入同輸出，可重複執行。
+ */
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { deflateSync } from 'node:zlib';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = join(here, '..', '..');
+const modelsDir = join(repoRoot, 'assets', 'models');
+const dataDir = join(repoRoot, 'data');
+const iconsDir = join(repoRoot, 'apps', 'web', 'public', 'icons');
+
+// ---------------------------------------------------------------------------
+// 向量與矩陣
+// ---------------------------------------------------------------------------
+
+function rotMatXYZ(rx, ry, rz) {
+  // 以歐拉 XYZ（弧度）建立 3x3 旋轉矩陣（列主儲存 rows）
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  const Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]];
+  const Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]];
+  const Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]];
+  const mul = (A, B) =>
+    A.map((row) => row.map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+  return mul(mul(Rz, Ry), Rx);
+}
+
+function applyMat(m, v) {
+  return [
+    m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+    m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+    m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+  ];
+}
+
+function normalize(v) {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+}
+
+// ---------------------------------------------------------------------------
+// 幾何 primitives：回傳 { positions: number[][], normals: number[][], indices: number[] }
+// ---------------------------------------------------------------------------
+
+function buildGrid(uSeg, vSeg, fn) {
+  // fn(u01, v01) -> [position, normal]
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  for (let i = 0; i <= uSeg; i++) {
+    for (let j = 0; j <= vSeg; j++) {
+      const [p, n] = fn(i / uSeg, j / vSeg);
+      positions.push(p);
+      normals.push(n);
+    }
+  }
+  const idx = (i, j) => i * (vSeg + 1) + j;
+  for (let i = 0; i < uSeg; i++) {
+    for (let j = 0; j < vSeg; j++) {
+      const a = idx(i, j), b = idx(i + 1, j), c = idx(i + 1, j + 1), d = idx(i, j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+  return { positions, normals, indices };
+}
+
+function spherePrimitive({ radius = 1, scale = [1, 1, 1], uSeg = 28, vSeg = 20 }) {
+  const s2 = scale.map((s) => s * s);
+  return buildGrid(uSeg, vSeg, (u, v) => {
+    const phi = u * Math.PI * 2;
+    const theta = v * Math.PI;
+    const dir = [
+      Math.sin(theta) * Math.cos(phi),
+      Math.cos(theta),
+      Math.sin(theta) * Math.sin(phi),
+    ];
+    const p = [dir[0] * radius * scale[0], dir[1] * radius * scale[1], dir[2] * radius * scale[2]];
+    // 非等向縮放的 法線 = normalize(dir / s^2)
+    const n = normalize([dir[0] / s2[0], dir[1] / s2[1], dir[2] / s2[2]]);
+    return [p, n];
+  });
+}
+
+function capsulePrimitive({ radius = 1, length = 1, uSeg = 24, vSeg = 14 }) {
+  // 沿 Y 軸：上半球 + 圓柱 + 下半球，length 為圓柱段長
+  return buildGrid(uSeg, vSeg, (u, v) => {
+    const phi = u * Math.PI * 2;
+    // v: 0(下極) -> 1(上極)，中段為圓柱
+    const t = v * (Math.PI + (length / radius)) ;
+    let y, r, ny;
+    const cylAngle = length / radius;
+    if (t <= Math.PI / 2) {
+      const th = -Math.PI / 2 + t; // -90..0（下半球）
+      ny = Math.sin(th);
+      y = -length / 2 + radius * ny;
+      r = radius * Math.cos(th);
+    } else if (t >= Math.PI / 2 + cylAngle) {
+      const th = t - cylAngle - Math.PI / 2; // 0..90（上半球）
+      ny = Math.sin(th);
+      y = length / 2 + radius * ny;
+      r = radius * Math.cos(th);
+    } else {
+      ny = 0;
+      y = -length / 2 + radius * 0 + (t - Math.PI / 2) * radius;
+      r = radius;
+    }
+    const p = [r * Math.cos(phi), y, r * Math.sin(phi)];
+    const n = [Math.cos(phi) * Math.sqrt(1 - ny * ny), ny, Math.sin(phi) * Math.sqrt(1 - ny * ny)];
+    return [p, normalize(n)];
+  });
+}
+
+function boxPrimitive({ size = [1, 1, 1] }) {
+  const [x, y, z] = size.map((s) => s / 2);
+  const faces = [
+    { n: [0, 0, 1], c: [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]] },
+    { n: [0, 0, -1], c: [[x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z]] },
+    { n: [1, 0, 0], c: [[x, -y, z], [x, -y, -z], [x, y, -z], [x, y, z]] },
+    { n: [-1, 0, 0], c: [[-x, -y, -z], [-x, -y, z], [-x, y, z], [-x, y, -z]] },
+    { n: [0, 1, 0], c: [[-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z]] },
+    { n: [0, -1, 0], c: [[-x, -y, -z], [x, -y, -z], [x, -y, z], [-x, -y, z]] },
+  ];
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  faces.forEach((f, fi) => {
+    const base = fi * 4;
+    f.c.forEach((p) => positions.push(p));
+    for (let k = 0; k < 4; k++) normals.push(f.n);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  return { positions, normals, indices };
+}
+
+function torusPrimitive({ major = 1, minor = 0.2, arc = Math.PI * 2, uSeg = 36, vSeg = 14 }) {
+  // 環面在 XZ 平面（Y 為軸），u 沿主環由 0..arc，v 繞管
+  return buildGrid(uSeg, vSeg, (u, v) => {
+    const a = u * arc;
+    const b = v * Math.PI * 2;
+    const R = major + minor * Math.cos(b);
+    const p = [R * Math.cos(a), minor * Math.sin(b), R * Math.sin(a)];
+    const n = [Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a)];
+    return [p, n];
+  });
+}
+
+function transformGeom(geom, { position = [0, 0, 0], rotation = [0, 0, 0] }) {
+  const m = rotMatXYZ(rotation[0], rotation[1], rotation[2]);
+  return {
+    positions: geom.positions.map((p) => {
+      const r = applyMat(m, p);
+      return [r[0] + position[0], r[1] + position[1], r[2] + position[2]];
+    }),
+    normals: geom.normals.map((n) => normalize(applyMat(m, n))),
+    indices: geom.indices,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// GLB 寫出（glTF 2.0，無材質、無貼圖；每結構一個 node，名稱＝結構 id）
+// ---------------------------------------------------------------------------
+
+function buildGlb(namedGeoms) {
+  // namedGeoms: [{ name, geom }]
+  const json = {
+    asset: { version: '2.0', generator: 'zendoscape-dev-gen' },
+    scene: 0,
+    scenes: [{ nodes: [] }],
+    nodes: [],
+    meshes: [],
+    buffers: [],
+    bufferViews: [],
+    accessors: [],
+  };
+  const chunks = []; // {byteOffset, byteLength} per bufferView
+  let byteLength = 0;
+  const pad4 = (n) => (n % 4 === 0 ? 0 : 4 - (n % 4));
+
+  const addBufferView = (data, target) => {
+    const pad = pad4(byteLength);
+    if (pad) chunks.push(Buffer.alloc(pad));
+    byteLength += pad;
+    const view = { buffer: 0, byteOffset: byteLength, byteLength: data.length, target };
+    json.bufferViews.push(view);
+    chunks.push(data);
+    byteLength += data.length;
+    return json.bufferViews.length - 1;
+  };
+
+  const f32 = (arr) => Buffer.from(new Float32Array(arr).buffer);
+  const u16 = (arr) => {
+    if (arr.some((v) => v > 65535)) throw new Error('index overflows uint16');
+    return Buffer.from(new Uint16Array(arr).buffer);
+  };
+
+  const addAccessor = (view, componentType, count, type, minMax) => {
+    const acc = { bufferView: view, componentType, count, type };
+    if (minMax) { acc.min = minMax.min; acc.max = minMax.max; }
+    json.accessors.push(acc);
+    return json.accessors.length - 1;
+  };
+
+  const added = [...namedGeoms].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const { name, geom } of added) {
+    const flatPos = geom.positions.flat();
+    const flatNor = geom.normals.flat();
+    const vCount = geom.positions.length;
+    const mins = [Infinity, Infinity, Infinity];
+    const maxs = [-Infinity, -Infinity, -Infinity];
+    for (const p of geom.positions) {
+      for (let k = 0; k < 3; k++) {
+        if (p[k] < mins[k]) mins[k] = p[k];
+        if (p[k] > maxs[k]) maxs[k] = p[k];
+      }
+    }
+    const posView = addBufferView(f32(flatPos), 34962);
+    const norView = addBufferView(f32(flatNor), 34962);
+    const idxView = addBufferView(u16(geom.indices), 34963);
+    const posAcc = addAccessor(posView, 5126, vCount, 'VEC3', { min: mins, max: maxs });
+    const norAcc = addAccessor(norView, 5126, vCount, 'VEC3');
+    const idxAcc = addAccessor(idxView, 5123, geom.indices.length, 'SCALAR');
+    json.meshes.push({
+      primitives: [{ attributes: { POSITION: posAcc, NORMAL: norAcc }, indices: idxAcc }],
+    });
+    const nodeIdx = json.nodes.length;
+    json.nodes.push({ name, mesh: json.meshes.length - 1 });
+    json.scenes[0].nodes.push(nodeIdx);
+  }
+
+  const pad = pad4(byteLength);
+  if (pad) { chunks.push(Buffer.alloc(pad)); byteLength += pad; }
+  json.buffers.push({ byteLength });
+
+  const jsonBuf = Buffer.from(JSON.stringify(json), 'utf8');
+  const jsonPad = pad4(jsonBuf.length);
+  const jsonChunk = Buffer.concat([jsonBuf, Buffer.alloc(jsonPad, 0x20)]);
+  const binChunk = Buffer.concat(chunks);
+  const binPad = pad4(binChunk.length);
+  const binChunkPadded = Buffer.concat([binChunk, Buffer.alloc(binPad)]);
+  const total = 12 + 8 + jsonChunk.length + 8 + binChunkPadded.length;
+
+  const glb = Buffer.alloc(total);
+  let o = 0;
+  glb.writeUInt32LE(0x46546c67, o); o += 4; // 'glTF'
+  glb.writeUInt32LE(2, o); o += 4;
+  glb.writeUInt32LE(total, o); o += 4;
+  glb.writeUInt32LE(jsonChunk.length, o); o += 4;
+  glb.writeUInt32LE(0x4e4f534a, o); o += 4; // 'JSON'
+  jsonChunk.copy(glb, o); o += jsonChunk.length;
+  glb.writeUInt32LE(binChunkPadded.length, o); o += 4;
+  glb.writeUInt32LE(0x004e4942, o); o += 4; // 'BIN'
+  binChunkPadded.copy(glb, o);
+  return { glb, triangles: added.reduce((s, g) => s + g.geom.indices.length / 3, 0) };
+}
+
+// ---------------------------------------------------------------------------
+// 開發資料集：47 筆示意結構（名稱為常見解剖名詞，形狀為幾何示意）
+// ---------------------------------------------------------------------------
+
+const D2R = Math.PI / 180;
+
+/** shape: {kind, ...params}, t: {position, rotation} */
+const DEV_STRUCTURES = [
+  // ---- 頭頸 ----
+  { id: 'EX-DEV-cranium', name_zh: '顱骨', name_zh_source: 'naer', name_en: 'Cranium', name_la: 'Cranium', layer: 'bone', region: 'head_neck/head', side: 'midline', mesh: 'head_neck_bone.glb#EX-DEV-cranium', source: 'custom', shape: { kind: 'sphere', radius: 0.09 }, t: { position: [0, 1.63, 0] } },
+  { id: 'EX-DEV-mandible', name_zh: '下頜骨', name_zh_source: 'naer', name_en: 'Mandible', name_la: 'Mandibula', layer: 'bone', region: 'head_neck/head', side: 'midline', mesh: 'head_neck_bone.glb#EX-DEV-mandible', source: 'custom', adjacent_ids: ['EX-DEV-cranium'], shape: { kind: 'sphere', radius: 0.05, scale: [1.15, 0.8, 1] }, t: { position: [0, 1.52, 0.035] } },
+  { id: 'EX-DEV-cervical-vertebrae', name_zh: '頸椎', name_zh_source: 'naer', name_en: 'Cervical vertebrae', name_la: 'Vertebrae cervicales', layer: 'bone', region: 'head_neck/neck', side: 'midline', parent_id: 'EX-DEV-vertebral-column', mesh: 'head_neck_bone.glb#EX-DEV-cervical-vertebrae', source: 'custom', shape: { kind: 'capsule', radius: 0.03, length: 0.1 }, t: { position: [0, 1.44, -0.01] } },
+  { id: 'EX-DEV-sternocleidomastoid-L', name_zh: '胸鎖乳突肌', name_zh_source: 'naer', name_en: 'Sternocleidomastoid', name_la: 'Musculus sternocleidomastoideus', layer: 'muscle', region: 'head_neck/neck', side: 'left', mesh: 'head_neck_muscle.glb#EX-DEV-sternocleidomastoid-L', source: 'custom', adjacent_ids: ['EX-DEV-mandible', 'EX-DEV-clavicle-L'], shape: { kind: 'capsule', radius: 0.016, length: 0.13 }, t: { position: [-0.032, 1.47, 0.02], rotation: [0, 0, -12 * D2R] } },
+  { id: 'EX-DEV-sternocleidomastoid-R', name_zh: '胸鎖乳突肌', name_zh_source: 'naer', name_en: 'Sternocleidomastoid', name_la: 'Musculus sternocleidomastoideus', layer: 'muscle', region: 'head_neck/neck', side: 'right', mesh: 'head_neck_muscle.glb#EX-DEV-sternocleidomastoid-R', source: 'custom', adjacent_ids: ['EX-DEV-mandible', 'EX-DEV-clavicle-R'], shape: { kind: 'capsule', radius: 0.016, length: 0.13 }, t: { position: [0.032, 1.47, 0.02], rotation: [0, 0, 12 * D2R] } },
+  // ---- 軀幹：骨 ----
+  { id: 'EX-DEV-vertebral-column', name_zh: '脊柱', name_zh_source: 'naer', name_en: 'Vertebral column', name_la: 'Columna vertebralis', layer: 'bone', region: 'trunk/back', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-vertebral-column', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-cranium'], shape: { kind: 'capsule', radius: 0.025, length: 0.5 }, t: { position: [0, 1.32, -0.025] } },
+  { id: 'EX-DEV-sternum', name_zh: '胸骨', name_zh_source: 'naer', name_en: 'Sternum', name_la: 'Sternum', layer: 'bone', region: 'trunk/chest', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-sternum', source: 'custom', adjacent_ids: ['EX-DEV-rib-L', 'EX-DEV-rib-R'], shape: { kind: 'box', size: [0.05, 0.16, 0.02] }, t: { position: [0, 1.29, 0.065] } },
+  { id: 'EX-DEV-rib-L', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'left', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [-0.03, 1.3, 0], rotation: [0, -90 * D2R, 0] } },
+  { id: 'EX-DEV-rib-R', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'right', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [0.03, 1.3, 0], rotation: [0, 90 * D2R, 0] } },
+  { id: 'EX-DEV-pelvis', name_zh: '骨盆', name_zh_source: 'naer', name_en: 'Pelvis', name_la: 'Pelvis', layer: 'bone', region: 'trunk/pelvis', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-pelvis', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-femur-R', 'EX-DEV-vertebral-column'], shape: { kind: 'torus', major: 0.13, minor: 0.045, arc: Math.PI }, t: { position: [0, 1.02, 0] } },
+  // ---- 軀幹：肌 ----
+  { id: 'EX-DEV-pectoralis-major-L', name_zh: '胸大肌', name_zh_source: 'naer', name_en: 'Pectoralis major', name_la: 'Musculus pectoralis major', layer: 'muscle', region: 'trunk/chest', side: 'left', mesh: 'trunk_muscle.glb#EX-DEV-pectoralis-major-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-humerus-L'], shape: { kind: 'box', size: [0.13, 0.12, 0.03] }, t: { position: [-0.085, 1.31, 0.07] } },
+  { id: 'EX-DEV-pectoralis-major-R', name_zh: '胸大肌', name_zh_source: 'naer', name_en: 'Pectoralis major', name_la: 'Musculus pectoralis major', layer: 'muscle', region: 'trunk/chest', side: 'right', mesh: 'trunk_muscle.glb#EX-DEV-pectoralis-major-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-humerus-R'], shape: { kind: 'box', size: [0.13, 0.12, 0.03] }, t: { position: [0.085, 1.31, 0.07] } },
+  { id: 'EX-DEV-rectus-abdominis', name_zh: '腹直肌', name_zh_source: 'naer', name_en: 'Rectus abdominis', name_la: 'Musculus rectus abdominis', layer: 'muscle', region: 'trunk/abdomen', side: 'midline', mesh: 'trunk_muscle.glb#EX-DEV-rectus-abdominis', source: 'custom', adjacent_ids: ['EX-DEV-pelvis'], shape: { kind: 'box', size: [0.1, 0.3, 0.025] }, t: { position: [0, 1.13, 0.075] } },
+  { id: 'EX-DEV-external-oblique-L', name_zh: '腹外斜肌', name_zh_source: 'naer', name_en: 'External oblique', name_la: 'Musculus obliquus externus abdominis', layer: 'muscle', region: 'trunk/abdomen', side: 'left', mesh: 'trunk_muscle.glb#EX-DEV-external-oblique-L', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis'], shape: { kind: 'box', size: [0.04, 0.26, 0.13] }, t: { position: [-0.115, 1.12, 0] } },
+  { id: 'EX-DEV-external-oblique-R', name_zh: '腹外斜肌', name_zh_source: 'naer', name_en: 'External oblique', name_la: 'Musculus obliquus externus abdominis', layer: 'muscle', region: 'trunk/abdomen', side: 'right', mesh: 'trunk_muscle.glb#EX-DEV-external-oblique-R', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis'], shape: { kind: 'box', size: [0.04, 0.26, 0.13] }, t: { position: [0.115, 1.12, 0] } },
+  { id: 'EX-DEV-erector-spinae-L', name_zh: '豎脊肌', name_zh_source: 'naer', name_en: 'Erector spinae', name_la: 'Musculus erector spinae', layer: 'muscle', region: 'trunk/back', side: 'left', mesh: 'trunk_muscle.glb#EX-DEV-erector-spinae-L', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column'], shape: { kind: 'capsule', radius: 0.03, length: 0.42 }, t: { position: [-0.035, 1.3, -0.06] } },
+  { id: 'EX-DEV-erector-spinae-R', name_zh: '豎脊肌', name_zh_source: 'naer', name_en: 'Erector spinae', name_la: 'Musculus erector spinae', layer: 'muscle', region: 'trunk/back', side: 'right', mesh: 'trunk_muscle.glb#EX-DEV-erector-spinae-R', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column'], shape: { kind: 'capsule', radius: 0.03, length: 0.42 }, t: { position: [0.035, 1.3, -0.06] } },
+  { id: 'EX-DEV-diaphragm', name_zh: '橫膈', name_zh_source: 'naer', aliases_zh: ['橫膈膜', '膈肌'], name_en: 'Diaphragm', name_la: 'Diaphragma', layer: 'muscle', region: 'trunk/chest', side: 'midline', mesh: 'trunk_muscle.glb#EX-DEV-diaphragm', source: 'custom', adjacent_ids: ['EX-DEV-rib-L', 'EX-DEV-rib-R'], shape: { kind: 'sphere', radius: 0.135, scale: [1, 0.28, 0.85] }, t: { position: [0, 1.19, 0] } },
+  // ---- 上肢：骨 ----
+  { id: 'EX-DEV-clavicle-L', name_zh: '鎖骨', name_zh_source: 'naer', name_en: 'Clavicle', name_la: 'Clavicula', layer: 'bone', region: 'upper_limb/shoulder', side: 'left', mesh: 'upper_limb_bone.glb#EX-DEV-clavicle-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-scapula-L'], shape: { kind: 'capsule', radius: 0.013, length: 0.12 }, t: { position: [-0.075, 1.415, 0.03], rotation: [0, 0, 8 * D2R] } },
+  { id: 'EX-DEV-clavicle-R', name_zh: '鎖骨', name_zh_source: 'naer', name_en: 'Clavicle', name_la: 'Clavicula', layer: 'bone', region: 'upper_limb/shoulder', side: 'right', mesh: 'upper_limb_bone.glb#EX-DEV-clavicle-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-scapula-R'], shape: { kind: 'capsule', radius: 0.013, length: 0.12 }, t: { position: [0.075, 1.415, 0.03], rotation: [0, 0, -8 * D2R] } },
+  { id: 'EX-DEV-scapula-L', name_zh: '肩胛骨', name_zh_source: 'naer', name_en: 'Scapula', name_la: 'Scapula', layer: 'bone', region: 'upper_limb/shoulder', side: 'left', mesh: 'upper_limb_bone.glb#EX-DEV-scapula-L', source: 'custom', adjacent_ids: ['EX-DEV-humerus-L', 'EX-DEV-rib-L'], shape: { kind: 'box', size: [0.08, 0.14, 0.015] }, t: { position: [-0.11, 1.31, -0.055], rotation: [0, 10 * D2R, 5 * D2R] } },
+  { id: 'EX-DEV-scapula-R', name_zh: '肩胛骨', name_zh_source: 'naer', name_en: 'Scapula', name_la: 'Scapula', layer: 'bone', region: 'upper_limb/shoulder', side: 'right', mesh: 'upper_limb_bone.glb#EX-DEV-scapula-R', source: 'custom', adjacent_ids: ['EX-DEV-humerus-R', 'EX-DEV-rib-R'], shape: { kind: 'box', size: [0.08, 0.14, 0.015] }, t: { position: [0.11, 1.31, -0.055], rotation: [0, -10 * D2R, -5 * D2R] } },
+  { id: 'EX-DEV-humerus-L', name_zh: '肱骨', name_zh_source: 'naer', name_en: 'Humerus', name_la: 'Humerus', layer: 'bone', region: 'upper_limb/arm', side: 'left', mesh: 'upper_limb_bone.glb#EX-DEV-humerus-L', source: 'custom', adjacent_ids: ['EX-DEV-scapula-L'], shape: { kind: 'capsule', radius: 0.02, length: 0.28 }, t: { position: [-0.195, 1.22, 0], rotation: [0, 0, 14 * D2R] } },
+  { id: 'EX-DEV-humerus-R', name_zh: '肱骨', name_zh_source: 'naer', name_en: 'Humerus', name_la: 'Humerus', layer: 'bone', region: 'upper_limb/arm', side: 'right', mesh: 'upper_limb_bone.glb#EX-DEV-humerus-R', source: 'custom', adjacent_ids: ['EX-DEV-scapula-R'], shape: { kind: 'capsule', radius: 0.02, length: 0.28 }, t: { position: [0.195, 1.22, 0], rotation: [0, 0, -14 * D2R] } },
+  { id: 'EX-DEV-hand-bones-L', name_zh: '', name_zh_source: 'manual', name_en: 'Bones of hand', name_la: 'Ossa manus', layer: 'bone', region: 'upper_limb/hand', side: 'left', mesh: 'upper_limb_bone.glb#EX-DEV-hand-bones-L', source: 'custom', adjacent_ids: ['EX-DEV-humerus-L'], shape: { kind: 'box', size: [0.07, 0.16, 0.02] }, t: { position: [-0.252, 0.98, 0.01], rotation: [0, 0, 14 * D2R] } },
+  { id: 'EX-DEV-hand-bones-R', name_zh: '', name_zh_source: 'manual', name_en: 'Bones of hand', name_la: 'Ossa manus', layer: 'bone', region: 'upper_limb/hand', side: 'right', mesh: 'upper_limb_bone.glb#EX-DEV-hand-bones-R', source: 'custom', adjacent_ids: ['EX-DEV-humerus-R'], shape: { kind: 'box', size: [0.07, 0.16, 0.02] }, t: { position: [0.252, 0.98, 0.01], rotation: [0, 0, -14 * D2R] } },
+  // ---- 上肢：肌 ----
+  { id: 'EX-DEV-deltoid-L', name_zh: '三角肌', name_zh_source: 'naer', name_en: 'Deltoid', name_la: 'Musculus deltoideus', layer: 'muscle', region: 'upper_limb/shoulder', side: 'left', mesh: 'upper_limb_muscle.glb#EX-DEV-deltoid-L', source: 'custom', adjacent_ids: ['EX-DEV-humerus-L', 'EX-DEV-clavicle-L'], shape: { kind: 'sphere', radius: 0.055, scale: [1.1, 1.25, 1] }, t: { position: [-0.165, 1.365, 0] } },
+  { id: 'EX-DEV-deltoid-R', name_zh: '三角肌', name_zh_source: 'naer', name_en: 'Deltoid', name_la: 'Musculus deltoideus', layer: 'muscle', region: 'upper_limb/shoulder', side: 'right', mesh: 'upper_limb_muscle.glb#EX-DEV-deltoid-R', source: 'custom', adjacent_ids: ['EX-DEV-humerus-R', 'EX-DEV-clavicle-R'], shape: { kind: 'sphere', radius: 0.055, scale: [1.1, 1.25, 1] }, t: { position: [0.165, 1.365, 0] } },
+  { id: 'EX-DEV-biceps-brachii-L', name_zh: '肱二頭肌', name_zh_source: 'naer', name_en: 'Biceps brachii', name_la: 'Musculus biceps brachii', layer: 'muscle', region: 'upper_limb/arm', side: 'left', mesh: 'upper_limb_muscle.glb#EX-DEV-biceps-brachii-L', source: 'custom', adjacent_ids: ['EX-DEV-humerus-L'], shape: { kind: 'capsule', radius: 0.026, length: 0.17 }, t: { position: [-0.19, 1.235, 0.025], rotation: [0, 0, 14 * D2R] } },
+  { id: 'EX-DEV-biceps-brachii-R', name_zh: '肱二頭肌', name_zh_source: 'naer', name_en: 'Biceps brachii', name_la: 'Musculus biceps brachii', layer: 'muscle', region: 'upper_limb/arm', side: 'right', mesh: 'upper_limb_muscle.glb#EX-DEV-biceps-brachii-R', source: 'custom', adjacent_ids: ['EX-DEV-humerus-R'], shape: { kind: 'capsule', radius: 0.026, length: 0.17 }, t: { position: [0.19, 1.235, 0.025], rotation: [0, 0, -14 * D2R] } },
+  { id: 'EX-DEV-triceps-brachii-L', name_zh: '肱三頭肌', name_zh_source: 'naer', name_en: 'Triceps brachii', name_la: 'Musculus triceps brachii', layer: 'muscle', region: 'upper_limb/arm', side: 'left', mesh: 'upper_limb_muscle.glb#EX-DEV-triceps-brachii-L', source: 'custom', adjacent_ids: ['EX-DEV-humerus-L'], shape: { kind: 'capsule', radius: 0.026, length: 0.17 }, t: { position: [-0.19, 1.235, -0.025], rotation: [0, 0, 14 * D2R] } },
+  { id: 'EX-DEV-triceps-brachii-R', name_zh: '肱三頭肌', name_zh_source: 'naer', name_en: 'Triceps brachii', name_la: 'Musculus triceps brachii', layer: 'muscle', region: 'upper_limb/arm', side: 'right', mesh: 'upper_limb_muscle.glb#EX-DEV-triceps-brachii-R', source: 'custom', adjacent_ids: ['EX-DEV-humerus-R'], shape: { kind: 'capsule', radius: 0.026, length: 0.17 }, t: { position: [0.19, 1.235, -0.025], rotation: [0, 0, -14 * D2R] } },
+  // ---- 下肢：骨 ----
+  { id: 'EX-DEV-femur-L', name_zh: '股骨', name_zh_source: 'naer', name_en: 'Femur', name_la: 'Os femoris', layer: 'bone', region: 'lower_limb/thigh', side: 'left', mesh: 'lower_limb_bone.glb#EX-DEV-femur-L', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-patella-L'], shape: { kind: 'capsule', radius: 0.026, length: 0.36 }, t: { position: [-0.09, 0.78, 0], rotation: [0, 0, 4 * D2R] } },
+  { id: 'EX-DEV-femur-R', name_zh: '股骨', name_zh_source: 'naer', name_en: 'Femur', name_la: 'Os femoris', layer: 'bone', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_bone.glb#EX-DEV-femur-R', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-patella-R'], shape: { kind: 'capsule', radius: 0.026, length: 0.36 }, t: { position: [0.09, 0.78, 0], rotation: [0, 0, -4 * D2R] } },
+  { id: 'EX-DEV-patella-L', name_zh: '髕骨', name_zh_source: 'naer', name_en: 'Patella', name_la: 'Patella', layer: 'bone', region: 'lower_limb/knee', side: 'left', mesh: 'lower_limb_bone.glb#EX-DEV-patella-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-tibia-L'], shape: { kind: 'sphere', radius: 0.021, scale: [1, 1.2, 0.7] }, t: { position: [-0.09, 0.53, 0.045] } },
+  { id: 'EX-DEV-patella-R', name_zh: '髕骨', name_zh_source: 'naer', name_en: 'Patella', name_la: 'Patella', layer: 'bone', region: 'lower_limb/knee', side: 'right', mesh: 'lower_limb_bone.glb#EX-DEV-patella-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-tibia-R'], shape: { kind: 'sphere', radius: 0.021, scale: [1, 1.2, 0.7] }, t: { position: [0.09, 0.53, 0.045] } },
+  { id: 'EX-DEV-tibia-L', name_zh: '脛骨', name_zh_source: 'naer', name_en: 'Tibia', name_la: 'Tibia', layer: 'bone', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_bone.glb#EX-DEV-tibia-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L'], shape: { kind: 'capsule', radius: 0.021, length: 0.32 }, t: { position: [-0.085, 0.335, 0] } },
+  { id: 'EX-DEV-tibia-R', name_zh: '脛骨', name_zh_source: 'naer', name_en: 'Tibia', name_la: 'Tibia', layer: 'bone', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_bone.glb#EX-DEV-tibia-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R'], shape: { kind: 'capsule', radius: 0.021, length: 0.32 }, t: { position: [0.085, 0.335, 0] } },
+  { id: 'EX-DEV-fibula-L', name_zh: '腓骨', name_zh_source: 'naer', name_en: 'Fibula', name_la: 'Fibula', layer: 'bone', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_bone.glb#EX-DEV-fibula-L', source: 'custom', adjacent_ids: ['EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.011, length: 0.32 }, t: { position: [-0.115, 0.335, -0.005] } },
+  { id: 'EX-DEV-fibula-R', name_zh: '腓骨', name_zh_source: 'naer', name_en: 'Fibula', name_la: 'Fibula', layer: 'bone', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_bone.glb#EX-DEV-fibula-R', source: 'custom', adjacent_ids: ['EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.011, length: 0.32 }, t: { position: [0.115, 0.335, -0.005] } },
+  { id: 'EX-DEV-foot-bones-L', name_zh: '足骨', name_zh_source: 'naer', name_en: 'Bones of foot', name_la: 'Ossa pedis', layer: 'bone', region: 'lower_limb/foot', side: 'left', mesh: 'lower_limb_bone.glb#EX-DEV-foot-bones-L', source: 'custom', adjacent_ids: ['EX-DEV-tibia-L', 'EX-DEV-fibula-L'], shape: { kind: 'box', size: [0.06, 0.035, 0.2] }, t: { position: [-0.085, 0.03, 0.05] } },
+  { id: 'EX-DEV-foot-bones-R', name_zh: '足骨', name_zh_source: 'naer', name_en: 'Bones of foot', name_la: 'Ossa pedis', layer: 'bone', region: 'lower_limb/foot', side: 'right', mesh: 'lower_limb_bone.glb#EX-DEV-foot-bones-R', source: 'custom', adjacent_ids: ['EX-DEV-tibia-R', 'EX-DEV-fibula-R'], shape: { kind: 'box', size: [0.06, 0.035, 0.2] }, t: { position: [0.085, 0.03, 0.05] } },
+  // ---- 下肢：肌 ----
+  { id: 'EX-DEV-iliopsoas-L', name_zh: '髂腰肌', name_zh_source: 'naer', name_en: 'Iliopsoas', name_la: 'Musculus iliopsoas', layer: 'muscle', region: 'lower_limb/hip', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-iliopsoas-L', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-L'], shape: { kind: 'capsule', radius: 0.022, length: 0.2 }, t: { position: [-0.07, 0.96, 0.04], rotation: [10 * D2R, 0, 6 * D2R] } },
+  { id: 'EX-DEV-iliopsoas-R', name_zh: '髂腰肌', name_zh_source: 'naer', name_en: 'Iliopsoas', name_la: 'Musculus iliopsoas', layer: 'muscle', region: 'lower_limb/hip', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-iliopsoas-R', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-R'], shape: { kind: 'capsule', radius: 0.022, length: 0.2 }, t: { position: [0.07, 0.96, 0.04], rotation: [10 * D2R, 0, -6 * D2R] } },
+  { id: 'EX-DEV-gluteus-maximus-L', name_zh: '臀大肌', name_zh_source: 'naer', name_en: 'Gluteus maximus', name_la: 'Musculus gluteus maximus', layer: 'muscle', region: 'lower_limb/hip', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-gluteus-maximus-L', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-L'], shape: { kind: 'sphere', radius: 0.088, scale: [1, 0.85, 0.65] }, t: { position: [-0.09, 0.985, -0.075] } },
+  { id: 'EX-DEV-gluteus-maximus-R', name_zh: '臀大肌', name_zh_source: 'naer', name_en: 'Gluteus maximus', name_la: 'Musculus gluteus maximus', layer: 'muscle', region: 'lower_limb/hip', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-gluteus-maximus-R', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-femur-R'], shape: { kind: 'sphere', radius: 0.088, scale: [1, 0.85, 0.65] }, t: { position: [0.09, 0.985, -0.075] } },
+  { id: 'EX-DEV-quadriceps-femoris-L', name_zh: '股四頭肌', name_zh_source: 'naer', name_en: 'Quadriceps femoris', name_la: 'Musculus quadriceps femoris', layer: 'muscle', region: 'lower_limb/thigh', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-quadriceps-femoris-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-patella-L'], shape: { kind: 'capsule', radius: 0.041, length: 0.28 }, t: { position: [-0.088, 0.76, 0.045], rotation: [0, 0, 4 * D2R] } },
+  { id: 'EX-DEV-quadriceps-femoris-R', name_zh: '股四頭肌', name_zh_source: 'naer', name_en: 'Quadriceps femoris', name_la: 'Musculus quadriceps femoris', layer: 'muscle', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-quadriceps-femoris-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-patella-R'], shape: { kind: 'capsule', radius: 0.041, length: 0.28 }, t: { position: [0.088, 0.76, 0.045], rotation: [0, 0, -4 * D2R] } },
+  { id: 'EX-DEV-hamstrings-L', name_zh: '腿後肌群', name_zh_source: 'cnterm-converted', aliases_zh: ['膕旁肌', '大腿後側肌群'], name_en: 'Hamstrings', name_la: 'Musculi ischiocrurales', layer: 'muscle', region: 'lower_limb/thigh', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-hamstrings-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.036, length: 0.28 }, t: { position: [-0.088, 0.76, -0.045], rotation: [0, 0, 4 * D2R] } },
+  { id: 'EX-DEV-hamstrings-R', name_zh: '腿後肌群', name_zh_source: 'cnterm-converted', aliases_zh: ['膕旁肌', '大腿後側肌群'], name_en: 'Hamstrings', name_la: 'Musculi ischiocrurales', layer: 'muscle', region: 'lower_limb/thigh', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-hamstrings-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.036, length: 0.28 }, t: { position: [0.088, 0.76, -0.045], rotation: [0, 0, -4 * D2R] } },
+  { id: 'EX-DEV-gastrocnemius-L', name_zh: '腓腸肌', name_zh_source: 'naer', name_en: 'Gastrocnemius', name_la: 'Musculus gastrocnemius', layer: 'muscle', region: 'lower_limb/leg', side: 'left', mesh: 'lower_limb_muscle.glb#EX-DEV-gastrocnemius-L', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-tibia-L'], shape: { kind: 'capsule', radius: 0.043, length: 0.13 }, t: { position: [-0.085, 0.315, -0.03] } },
+  { id: 'EX-DEV-gastrocnemius-R', name_zh: '腓腸肌', name_zh_source: 'naer', name_en: 'Gastrocnemius', name_la: 'Musculus gastrocnemius', layer: 'muscle', region: 'lower_limb/leg', side: 'right', mesh: 'lower_limb_muscle.glb#EX-DEV-gastrocnemius-R', source: 'custom', adjacent_ids: ['EX-DEV-femur-R', 'EX-DEV-tibia-R'], shape: { kind: 'capsule', radius: 0.043, length: 0.13 }, t: { position: [0.085, 0.315, -0.03] } },
+];
+
+function buildGeom(s) {
+  let g;
+  const p = s.shape;
+  if (p.kind === 'sphere') g = spherePrimitive(p);
+  else if (p.kind === 'capsule') g = capsulePrimitive(p);
+  else if (p.kind === 'box') g = boxPrimitive(p);
+  else if (p.kind === 'torus') g = torusPrimitive(p);
+  else throw new Error(`unknown shape kind: ${p.kind}`);
+  return transformGeom(g, s.t);
+}
+
+// ---------------------------------------------------------------------------
+// 產出
+// ---------------------------------------------------------------------------
+
+const REGIONS = ['head_neck', 'trunk', 'upper_limb', 'lower_limb'];
+const LAYERS = ['bone', 'muscle'];
+
+mkdirSync(modelsDir, { recursive: true });
+mkdirSync(dataDir, { recursive: true });
+mkdirSync(iconsDir, { recursive: true });
+
+const manifestFiles = [];
+for (const region of REGIONS) {
+  for (const layer of LAYERS) {
+    const path = `${region}_${layer}.glb`;
+    const members = DEV_STRUCTURES.filter((s) => s.mesh.startsWith(path + '#'));
+    if (members.length === 0) continue;
+    const { glb, triangles } = buildGlb(
+      members.map((s) => ({ name: s.id, geom: buildGeom(s) })),
+    );
+    writeFileSync(join(modelsDir, path), glb);
+    manifestFiles.push({
+      path,
+      region,
+      layer,
+      bytes: glb.length,
+      triangles,
+      structure_ids: members.map((s) => s.id).sort(),
+    });
+    console.log(`${path}: ${glb.length} bytes, ${triangles} triangles, ${members.length} structures`);
+  }
+}
+
+const manifest = {
+  version: 'dev-1',
+  license: 'CC-BY-SA-4.0',
+  files: manifestFiles,
+};
+writeFileSync(join(modelsDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+
+const structuresDoc = {
+  version: 'dev-1',
+  structures: [...DEV_STRUCTURES]
+    .map(({ shape, t, ...record }) => {
+      const out = { id: record.id, name_zh: record.name_zh ?? '', name_zh_source: record.name_zh_source, name_en: record.name_en, name_la: record.name_la, layer: record.layer, region: record.region, side: record.side, parent_id: record.parent_id ?? null, adjacent_ids: record.adjacent_ids ?? [], mesh: record.mesh, source: record.source };
+      if (record.aliases_zh) out.aliases_zh = record.aliases_zh;
+      return out;
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+};
+writeFileSync(join(dataDir, 'structures.json'), JSON.stringify(structuresDoc, null, 2) + '\n');
+
+// ---------------------------------------------------------------------------
+// PWA 圖示（PNG）：深青底 + 圓相（ensō）環，像素級繪製、無外部相依
+// ---------------------------------------------------------------------------
+
+let crcTable = null;
+function crc32(buf) {
+  if (!crcTable) {
+    crcTable = new Int32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c;
+    }
+  }
+  let c = 0xffffffff;
+  for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function chunk(type, data) {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32LE(data.length, 0);
+  out.write(type, 4, 'ascii');
+  data.copy(out, 8);
+  out.writeUInt32LE(crc32(data), 8 + data.length);
+  return out;
+}
+
+function encodePng(width, height, rgba) {
+  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // color type RGBA
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (width * 4 + 1)] = 0; // filter none
+    rgba.copy(raw, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
+  }
+  const idat = deflateSync(raw, { level: 9 });
+  return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
+}
+
+function drawIcon(size) {
+  const rgba = Buffer.alloc(size * size * 4);
+  const bg = [15, 46, 56]; // #0F2E38
+  const ink = [232, 220, 200]; // #E8DCC8
+  const cx = size / 2, cy = size / 2;
+  const R = size * 0.30; // 環主半徑
+  const T = size * 0.075; // 基礎環厚
+  const gapA = -0.42; // 開口角度中心（弧度，右下方）
+  const gapW = 0.34; // 開口半寬
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      const dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      let dAng = Math.abs(ang - gapA);
+      if (dAng > Math.PI) dAng = 2 * Math.PI - dAng;
+      // ensō：開口附近變細
+      const taper = dAng < gapW ? dAng / gapW : 1;
+      const thick = T * (0.35 + 0.65 * taper);
+      const inRing = dist < R + thick / 2 && dist > R - thick / 2 && dAng > gapW * 0.25;
+      const o = (y * size + x) * 4;
+      if (inRing) {
+        rgba[o] = ink[0]; rgba[o + 1] = ink[1]; rgba[o + 2] = ink[2]; rgba[o + 3] = 255;
+      } else {
+        rgba[o] = bg[0]; rgba[o + 1] = bg[1]; rgba[o + 2] = bg[2]; rgba[o + 3] = 255;
+      }
+    }
+  }
+  return encodePng(size, size, rgba);
+}
+
+writeFileSync(join(iconsDir, 'icon-192.png'), drawIcon(192));
+writeFileSync(join(iconsDir, 'icon-512.png'), drawIcon(512));
+writeFileSync(join(iconsDir, 'icon-maskable-512.png'), drawIcon(512));
+
+console.log(`structures: ${structuresDoc.structures.length}`);
+console.log('done.');

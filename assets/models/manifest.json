@@ -1,0 +1,130 @@
+{
+  "version": "dev-1",
+  "license": "CC-BY-SA-4.0",
+  "files": [
+    {
+      "path": "head_neck_bone.glb",
+      "region": "head_neck",
+      "layer": "bone",
+      "bytes": 57628,
+      "triangles": 2912,
+      "structure_ids": [
+        "EX-DEV-cervical-vertebrae",
+        "EX-DEV-cranium",
+        "EX-DEV-mandible"
+      ]
+    },
+    {
+      "path": "head_neck_muscle.glb",
+      "region": "head_neck",
+      "layer": "muscle",
+      "bytes": 27536,
+      "triangles": 1344,
+      "structure_ids": [
+        "EX-DEV-sternocleidomastoid-L",
+        "EX-DEV-sternocleidomastoid-R"
+      ]
+    },
+    {
+      "path": "trunk_bone.glb",
+      "region": "trunk",
+      "layer": "bone",
+      "bytes": 74908,
+      "triangles": 3708,
+      "structure_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-rib-L",
+        "EX-DEV-rib-R",
+        "EX-DEV-sternum",
+        "EX-DEV-vertebral-column"
+      ]
+    },
+    {
+      "path": "trunk_muscle.glb",
+      "region": "trunk",
+      "layer": "muscle",
+      "bytes": 55472,
+      "triangles": 2524,
+      "structure_ids": [
+        "EX-DEV-diaphragm",
+        "EX-DEV-erector-spinae-L",
+        "EX-DEV-erector-spinae-R",
+        "EX-DEV-external-oblique-L",
+        "EX-DEV-external-oblique-R",
+        "EX-DEV-pectoralis-major-L",
+        "EX-DEV-pectoralis-major-R",
+        "EX-DEV-rectus-abdominis"
+      ]
+    },
+    {
+      "path": "upper_limb_bone.glb",
+      "region": "upper_limb",
+      "layer": "bone",
+      "bytes": 59816,
+      "triangles": 2736,
+      "structure_ids": [
+        "EX-DEV-clavicle-L",
+        "EX-DEV-clavicle-R",
+        "EX-DEV-hand-bones-L",
+        "EX-DEV-hand-bones-R",
+        "EX-DEV-humerus-L",
+        "EX-DEV-humerus-R",
+        "EX-DEV-scapula-L",
+        "EX-DEV-scapula-R"
+      ]
+    },
+    {
+      "path": "upper_limb_muscle.glb",
+      "region": "upper_limb",
+      "layer": "muscle",
+      "bytes": 98744,
+      "triangles": 4928,
+      "structure_ids": [
+        "EX-DEV-biceps-brachii-L",
+        "EX-DEV-biceps-brachii-R",
+        "EX-DEV-deltoid-L",
+        "EX-DEV-deltoid-R",
+        "EX-DEV-triceps-brachii-L",
+        "EX-DEV-triceps-brachii-R"
+      ]
+    },
+    {
+      "path": "lower_limb_bone.glb",
+      "region": "lower_limb",
+      "layer": "bone",
+      "bytes": 128284,
+      "triangles": 6296,
+      "structure_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-femur-R",
+        "EX-DEV-fibula-L",
+        "EX-DEV-fibula-R",
+        "EX-DEV-foot-bones-L",
+        "EX-DEV-foot-bones-R",
+        "EX-DEV-patella-L",
+        "EX-DEV-patella-R",
+        "EX-DEV-tibia-L",
+        "EX-DEV-tibia-R"
+      ]
+    },
+    {
+      "path": "lower_limb_muscle.glb",
+      "region": "lower_limb",
+      "layer": "muscle",
+      "bytes": 153420,
+      "triangles": 7616,
+      "structure_ids": [
+        "EX-DEV-gastrocnemius-L",
+        "EX-DEV-gastrocnemius-R",
+        "EX-DEV-gluteus-maximus-L",
+        "EX-DEV-gluteus-maximus-R",
+        "EX-DEV-hamstrings-L",
+        "EX-DEV-hamstrings-R",
+        "EX-DEV-iliopsoas-L",
+        "EX-DEV-iliopsoas-R",
+        "EX-DEV-quadriceps-femoris-L",
+        "EX-DEV-quadriceps-femoris-R"
+      ]
+    }
+  ]
+}

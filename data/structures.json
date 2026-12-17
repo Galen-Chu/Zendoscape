@@ -1,0 +1,876 @@
+{
+  "version": "dev-1",
+  "structures": [
+    {
+      "id": "EX-DEV-biceps-brachii-L",
+      "name_zh": "肱二頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Biceps brachii",
+      "name_la": "Musculus biceps brachii",
+      "layer": "muscle",
+      "region": "upper_limb/arm",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-L"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-biceps-brachii-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-biceps-brachii-R",
+      "name_zh": "肱二頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Biceps brachii",
+      "name_la": "Musculus biceps brachii",
+      "layer": "muscle",
+      "region": "upper_limb/arm",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-R"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-biceps-brachii-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-cervical-vertebrae",
+      "name_zh": "頸椎",
+      "name_zh_source": "naer",
+      "name_en": "Cervical vertebrae",
+      "name_la": "Vertebrae cervicales",
+      "layer": "bone",
+      "region": "head_neck/neck",
+      "side": "midline",
+      "parent_id": "EX-DEV-vertebral-column",
+      "adjacent_ids": [],
+      "mesh": "head_neck_bone.glb#EX-DEV-cervical-vertebrae",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-clavicle-L",
+      "name_zh": "鎖骨",
+      "name_zh_source": "naer",
+      "name_en": "Clavicle",
+      "name_la": "Clavicula",
+      "layer": "bone",
+      "region": "upper_limb/shoulder",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sternum",
+        "EX-DEV-scapula-L"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-clavicle-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-clavicle-R",
+      "name_zh": "鎖骨",
+      "name_zh_source": "naer",
+      "name_en": "Clavicle",
+      "name_la": "Clavicula",
+      "layer": "bone",
+      "region": "upper_limb/shoulder",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sternum",
+        "EX-DEV-scapula-R"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-clavicle-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-cranium",
+      "name_zh": "顱骨",
+      "name_zh_source": "naer",
+      "name_en": "Cranium",
+      "name_la": "Cranium",
+      "layer": "bone",
+      "region": "head_neck/head",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [],
+      "mesh": "head_neck_bone.glb#EX-DEV-cranium",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-deltoid-L",
+      "name_zh": "三角肌",
+      "name_zh_source": "naer",
+      "name_en": "Deltoid",
+      "name_la": "Musculus deltoideus",
+      "layer": "muscle",
+      "region": "upper_limb/shoulder",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-L",
+        "EX-DEV-clavicle-L"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-deltoid-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-deltoid-R",
+      "name_zh": "三角肌",
+      "name_zh_source": "naer",
+      "name_en": "Deltoid",
+      "name_la": "Musculus deltoideus",
+      "layer": "muscle",
+      "region": "upper_limb/shoulder",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-R",
+        "EX-DEV-clavicle-R"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-deltoid-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-diaphragm",
+      "name_zh": "橫膈",
+      "name_zh_source": "naer",
+      "name_en": "Diaphragm",
+      "name_la": "Diaphragma",
+      "layer": "muscle",
+      "region": "trunk/chest",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rib-L",
+        "EX-DEV-rib-R"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-diaphragm",
+      "source": "custom",
+      "aliases_zh": [
+        "橫膈膜",
+        "膈肌"
+      ]
+    },
+    {
+      "id": "EX-DEV-erector-spinae-L",
+      "name_zh": "豎脊肌",
+      "name_zh_source": "naer",
+      "name_en": "Erector spinae",
+      "name_la": "Musculus erector spinae",
+      "layer": "muscle",
+      "region": "trunk/back",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-vertebral-column"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-erector-spinae-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-erector-spinae-R",
+      "name_zh": "豎脊肌",
+      "name_zh_source": "naer",
+      "name_en": "Erector spinae",
+      "name_la": "Musculus erector spinae",
+      "layer": "muscle",
+      "region": "trunk/back",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-vertebral-column"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-erector-spinae-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-external-oblique-L",
+      "name_zh": "腹外斜肌",
+      "name_zh_source": "naer",
+      "name_en": "External oblique",
+      "name_la": "Musculus obliquus externus abdominis",
+      "layer": "muscle",
+      "region": "trunk/abdomen",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rectus-abdominis"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-external-oblique-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-external-oblique-R",
+      "name_zh": "腹外斜肌",
+      "name_zh_source": "naer",
+      "name_en": "External oblique",
+      "name_la": "Musculus obliquus externus abdominis",
+      "layer": "muscle",
+      "region": "trunk/abdomen",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rectus-abdominis"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-external-oblique-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-femur-L",
+      "name_zh": "股骨",
+      "name_zh_source": "naer",
+      "name_en": "Femur",
+      "name_la": "Os femoris",
+      "layer": "bone",
+      "region": "lower_limb/thigh",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-patella-L"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-femur-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-femur-R",
+      "name_zh": "股骨",
+      "name_zh_source": "naer",
+      "name_en": "Femur",
+      "name_la": "Os femoris",
+      "layer": "bone",
+      "region": "lower_limb/thigh",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-patella-R"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-femur-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-fibula-L",
+      "name_zh": "腓骨",
+      "name_zh_source": "naer",
+      "name_en": "Fibula",
+      "name_la": "Fibula",
+      "layer": "bone",
+      "region": "lower_limb/leg",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-tibia-L"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-fibula-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-fibula-R",
+      "name_zh": "腓骨",
+      "name_zh_source": "naer",
+      "name_en": "Fibula",
+      "name_la": "Fibula",
+      "layer": "bone",
+      "region": "lower_limb/leg",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-tibia-R"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-fibula-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-foot-bones-L",
+      "name_zh": "足骨",
+      "name_zh_source": "naer",
+      "name_en": "Bones of foot",
+      "name_la": "Ossa pedis",
+      "layer": "bone",
+      "region": "lower_limb/foot",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-tibia-L",
+        "EX-DEV-fibula-L"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-foot-bones-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-foot-bones-R",
+      "name_zh": "足骨",
+      "name_zh_source": "naer",
+      "name_en": "Bones of foot",
+      "name_la": "Ossa pedis",
+      "layer": "bone",
+      "region": "lower_limb/foot",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-tibia-R",
+        "EX-DEV-fibula-R"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-foot-bones-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-gastrocnemius-L",
+      "name_zh": "腓腸肌",
+      "name_zh_source": "naer",
+      "name_en": "Gastrocnemius",
+      "name_la": "Musculus gastrocnemius",
+      "layer": "muscle",
+      "region": "lower_limb/leg",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-tibia-L"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-gastrocnemius-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-gastrocnemius-R",
+      "name_zh": "腓腸肌",
+      "name_zh_source": "naer",
+      "name_en": "Gastrocnemius",
+      "name_la": "Musculus gastrocnemius",
+      "layer": "muscle",
+      "region": "lower_limb/leg",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-R",
+        "EX-DEV-tibia-R"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-gastrocnemius-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-gluteus-maximus-L",
+      "name_zh": "臀大肌",
+      "name_zh_source": "naer",
+      "name_en": "Gluteus maximus",
+      "name_la": "Musculus gluteus maximus",
+      "layer": "muscle",
+      "region": "lower_limb/hip",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-L"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-gluteus-maximus-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-gluteus-maximus-R",
+      "name_zh": "臀大肌",
+      "name_zh_source": "naer",
+      "name_en": "Gluteus maximus",
+      "name_la": "Musculus gluteus maximus",
+      "layer": "muscle",
+      "region": "lower_limb/hip",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-R"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-gluteus-maximus-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-hamstrings-L",
+      "name_zh": "腿後肌群",
+      "name_zh_source": "cnterm-converted",
+      "name_en": "Hamstrings",
+      "name_la": "Musculi ischiocrurales",
+      "layer": "muscle",
+      "region": "lower_limb/thigh",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-tibia-L"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-hamstrings-L",
+      "source": "custom",
+      "aliases_zh": [
+        "膕旁肌",
+        "大腿後側肌群"
+      ]
+    },
+    {
+      "id": "EX-DEV-hamstrings-R",
+      "name_zh": "腿後肌群",
+      "name_zh_source": "cnterm-converted",
+      "name_en": "Hamstrings",
+      "name_la": "Musculi ischiocrurales",
+      "layer": "muscle",
+      "region": "lower_limb/thigh",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-R",
+        "EX-DEV-tibia-R"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-hamstrings-R",
+      "source": "custom",
+      "aliases_zh": [
+        "膕旁肌",
+        "大腿後側肌群"
+      ]
+    },
+    {
+      "id": "EX-DEV-hand-bones-L",
+      "name_zh": "",
+      "name_zh_source": "manual",
+      "name_en": "Bones of hand",
+      "name_la": "Ossa manus",
+      "layer": "bone",
+      "region": "upper_limb/hand",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-L"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-hand-bones-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-hand-bones-R",
+      "name_zh": "",
+      "name_zh_source": "manual",
+      "name_en": "Bones of hand",
+      "name_la": "Ossa manus",
+      "layer": "bone",
+      "region": "upper_limb/hand",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-R"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-hand-bones-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-humerus-L",
+      "name_zh": "肱骨",
+      "name_zh_source": "naer",
+      "name_en": "Humerus",
+      "name_la": "Humerus",
+      "layer": "bone",
+      "region": "upper_limb/arm",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-scapula-L"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-humerus-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-humerus-R",
+      "name_zh": "肱骨",
+      "name_zh_source": "naer",
+      "name_en": "Humerus",
+      "name_la": "Humerus",
+      "layer": "bone",
+      "region": "upper_limb/arm",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-scapula-R"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-humerus-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-iliopsoas-L",
+      "name_zh": "髂腰肌",
+      "name_zh_source": "naer",
+      "name_en": "Iliopsoas",
+      "name_la": "Musculus iliopsoas",
+      "layer": "muscle",
+      "region": "lower_limb/hip",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-L"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-iliopsoas-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-iliopsoas-R",
+      "name_zh": "髂腰肌",
+      "name_zh_source": "naer",
+      "name_en": "Iliopsoas",
+      "name_la": "Musculus iliopsoas",
+      "layer": "muscle",
+      "region": "lower_limb/hip",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-femur-R"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-iliopsoas-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-mandible",
+      "name_zh": "下頜骨",
+      "name_zh_source": "naer",
+      "name_en": "Mandible",
+      "name_la": "Mandibula",
+      "layer": "bone",
+      "region": "head_neck/head",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-cranium"
+      ],
+      "mesh": "head_neck_bone.glb#EX-DEV-mandible",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-patella-L",
+      "name_zh": "髕骨",
+      "name_zh_source": "naer",
+      "name_en": "Patella",
+      "name_la": "Patella",
+      "layer": "bone",
+      "region": "lower_limb/knee",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-tibia-L"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-patella-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-patella-R",
+      "name_zh": "髕骨",
+      "name_zh_source": "naer",
+      "name_en": "Patella",
+      "name_la": "Patella",
+      "layer": "bone",
+      "region": "lower_limb/knee",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-R",
+        "EX-DEV-tibia-R"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-patella-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-pectoralis-major-L",
+      "name_zh": "胸大肌",
+      "name_zh_source": "naer",
+      "name_en": "Pectoralis major",
+      "name_la": "Musculus pectoralis major",
+      "layer": "muscle",
+      "region": "trunk/chest",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sternum",
+        "EX-DEV-humerus-L"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-pectoralis-major-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-pectoralis-major-R",
+      "name_zh": "胸大肌",
+      "name_zh_source": "naer",
+      "name_en": "Pectoralis major",
+      "name_la": "Musculus pectoralis major",
+      "layer": "muscle",
+      "region": "trunk/chest",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-sternum",
+        "EX-DEV-humerus-R"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-pectoralis-major-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-pelvis",
+      "name_zh": "骨盆",
+      "name_zh_source": "naer",
+      "name_en": "Pelvis",
+      "name_la": "Pelvis",
+      "layer": "bone",
+      "region": "trunk/pelvis",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-femur-R",
+        "EX-DEV-vertebral-column"
+      ],
+      "mesh": "trunk_bone.glb#EX-DEV-pelvis",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-quadriceps-femoris-L",
+      "name_zh": "股四頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Quadriceps femoris",
+      "name_la": "Musculus quadriceps femoris",
+      "layer": "muscle",
+      "region": "lower_limb/thigh",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L",
+        "EX-DEV-patella-L"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-quadriceps-femoris-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-quadriceps-femoris-R",
+      "name_zh": "股四頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Quadriceps femoris",
+      "name_la": "Musculus quadriceps femoris",
+      "layer": "muscle",
+      "region": "lower_limb/thigh",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-R",
+        "EX-DEV-patella-R"
+      ],
+      "mesh": "lower_limb_muscle.glb#EX-DEV-quadriceps-femoris-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-rectus-abdominis",
+      "name_zh": "腹直肌",
+      "name_zh_source": "naer",
+      "name_en": "Rectus abdominis",
+      "name_la": "Musculus rectus abdominis",
+      "layer": "muscle",
+      "region": "trunk/abdomen",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis"
+      ],
+      "mesh": "trunk_muscle.glb#EX-DEV-rectus-abdominis",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-rib-L",
+      "name_zh": "肋骨",
+      "name_zh_source": "naer",
+      "name_en": "Rib",
+      "name_la": "Costa",
+      "layer": "bone",
+      "region": "trunk/chest",
+      "side": "left",
+      "parent_id": "EX-DEV-vertebral-column",
+      "adjacent_ids": [
+        "EX-DEV-sternum"
+      ],
+      "mesh": "trunk_bone.glb#EX-DEV-rib-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-rib-R",
+      "name_zh": "肋骨",
+      "name_zh_source": "naer",
+      "name_en": "Rib",
+      "name_la": "Costa",
+      "layer": "bone",
+      "region": "trunk/chest",
+      "side": "right",
+      "parent_id": "EX-DEV-vertebral-column",
+      "adjacent_ids": [
+        "EX-DEV-sternum"
+      ],
+      "mesh": "trunk_bone.glb#EX-DEV-rib-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-scapula-L",
+      "name_zh": "肩胛骨",
+      "name_zh_source": "naer",
+      "name_en": "Scapula",
+      "name_la": "Scapula",
+      "layer": "bone",
+      "region": "upper_limb/shoulder",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-L",
+        "EX-DEV-rib-L"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-scapula-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-scapula-R",
+      "name_zh": "肩胛骨",
+      "name_zh_source": "naer",
+      "name_en": "Scapula",
+      "name_la": "Scapula",
+      "layer": "bone",
+      "region": "upper_limb/shoulder",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-R",
+        "EX-DEV-rib-R"
+      ],
+      "mesh": "upper_limb_bone.glb#EX-DEV-scapula-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-sternocleidomastoid-L",
+      "name_zh": "胸鎖乳突肌",
+      "name_zh_source": "naer",
+      "name_en": "Sternocleidomastoid",
+      "name_la": "Musculus sternocleidomastoideus",
+      "layer": "muscle",
+      "region": "head_neck/neck",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-mandible",
+        "EX-DEV-clavicle-L"
+      ],
+      "mesh": "head_neck_muscle.glb#EX-DEV-sternocleidomastoid-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-sternocleidomastoid-R",
+      "name_zh": "胸鎖乳突肌",
+      "name_zh_source": "naer",
+      "name_en": "Sternocleidomastoid",
+      "name_la": "Musculus sternocleidomastoideus",
+      "layer": "muscle",
+      "region": "head_neck/neck",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-mandible",
+        "EX-DEV-clavicle-R"
+      ],
+      "mesh": "head_neck_muscle.glb#EX-DEV-sternocleidomastoid-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-sternum",
+      "name_zh": "胸骨",
+      "name_zh_source": "naer",
+      "name_en": "Sternum",
+      "name_la": "Sternum",
+      "layer": "bone",
+      "region": "trunk/chest",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-rib-L",
+        "EX-DEV-rib-R"
+      ],
+      "mesh": "trunk_bone.glb#EX-DEV-sternum",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tibia-L",
+      "name_zh": "脛骨",
+      "name_zh_source": "naer",
+      "name_en": "Tibia",
+      "name_la": "Tibia",
+      "layer": "bone",
+      "region": "lower_limb/leg",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-L"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-tibia-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-tibia-R",
+      "name_zh": "脛骨",
+      "name_zh_source": "naer",
+      "name_en": "Tibia",
+      "name_la": "Tibia",
+      "layer": "bone",
+      "region": "lower_limb/leg",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-femur-R"
+      ],
+      "mesh": "lower_limb_bone.glb#EX-DEV-tibia-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-triceps-brachii-L",
+      "name_zh": "肱三頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Triceps brachii",
+      "name_la": "Musculus triceps brachii",
+      "layer": "muscle",
+      "region": "upper_limb/arm",
+      "side": "left",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-L"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-triceps-brachii-L",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-triceps-brachii-R",
+      "name_zh": "肱三頭肌",
+      "name_zh_source": "naer",
+      "name_en": "Triceps brachii",
+      "name_la": "Musculus triceps brachii",
+      "layer": "muscle",
+      "region": "upper_limb/arm",
+      "side": "right",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-humerus-R"
+      ],
+      "mesh": "upper_limb_muscle.glb#EX-DEV-triceps-brachii-R",
+      "source": "custom"
+    },
+    {
+      "id": "EX-DEV-vertebral-column",
+      "name_zh": "脊柱",
+      "name_zh_source": "naer",
+      "name_en": "Vertebral column",
+      "name_la": "Columna vertebralis",
+      "layer": "bone",
+      "region": "trunk/back",
+      "side": "midline",
+      "parent_id": null,
+      "adjacent_ids": [
+        "EX-DEV-pelvis",
+        "EX-DEV-cranium"
+      ],
+      "mesh": "trunk_bone.glb#EX-DEV-vertebral-column",
+      "source": "custom"
+    }
+  ]
+}
