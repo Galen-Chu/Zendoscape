@@ -1,9 +1,10 @@
-/** 應用資料載入：structures.json 與 manifest.json */
-import type { Manifest, StructuresDoc } from './types';
+/** 應用資料載入：structures.json、manifest.json、fascia-lines.json（階段 3 起） */
+import type { FasciaLinesDoc, Manifest, StructuresDoc } from './types';
 
 export const DATA_URLS = {
   structures: '/data/structures.json',
   manifest: '/assets/models/manifest.json',
+  fasciaLines: '/data/fascia-lines.json',
   attribution: '/ATTRIBUTION.md',
 } as const;
 
@@ -16,14 +17,17 @@ export async function fetchJson<T>(url: string): Promise<T> {
 export interface AppData {
   doc: StructuresDoc;
   manifest: Manifest;
+  fasciaLines: FasciaLinesDoc;
 }
 
 export async function loadAppData(): Promise<AppData> {
-  const [doc, manifest] = await Promise.all([
+  const [doc, manifest, fasciaLines] = await Promise.all([
     fetchJson<StructuresDoc>(DATA_URLS.structures),
     fetchJson<Manifest>(DATA_URLS.manifest),
+    // 舊版資料（dev-2 以前）沒有筋膜線：視為空集合，介面自動不出現（NFR-09）
+    fetchJson<FasciaLinesDoc>(DATA_URLS.fasciaLines).catch(() => ({ version: '', lines: [] })),
   ]);
-  return { doc, manifest };
+  return { doc, manifest, fasciaLines };
 }
 
 /** manifest 中屬於指定介面層的檔案 */

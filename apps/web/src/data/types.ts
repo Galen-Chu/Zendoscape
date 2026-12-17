@@ -81,3 +81,33 @@ export interface ClipPlaneState {
 }
 
 export type ClipState = Record<ClipPlaneId, ClipPlaneState>;
+
+/** 筋膜線（FR-14）：對應 schemas/fascia-line.schema.json */
+export type LineFramework = 'anatomy-trains' | 'vleeming-sling' | 'stecco' | 'jingjin';
+export type LineSide = 'left' | 'right' | 'midline' | 'bilateral';
+export type EvidenceLevel = 'strong' | 'partial' | 'none' | 'not-reviewed';
+
+export interface LineAnchor {
+  structure_id: string;
+  /** 模型座標 [x, y, z]，位於該結構表面 */
+  position: [number, number, number];
+  /** 此錨點到下一錨點這段連接的實證等級（最後一個錨點沒有） */
+  evidence_to_next?: EvidenceLevel;
+}
+
+export interface FasciaLine {
+  id: string;
+  framework: LineFramework;
+  name_zh: string;
+  name_en: string;
+  side: LineSide;
+  color: string;
+  region_scope?: RegionCode[];
+  anchors: LineAnchor[];
+  references?: Array<{ title: string; url?: string }>;
+}
+
+export interface FasciaLinesDoc {
+  version: string;
+  lines: FasciaLine[];
+}

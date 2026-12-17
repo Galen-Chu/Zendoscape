@@ -2,11 +2,13 @@
 import { create } from 'zustand';
 import { filesForRegion, filesForUiLayer, loadAppData } from '../data/appData';
 import { computeIsolateSet } from '../data/visibility';
+import { lineBoundingSphere } from '../data/fasciaLines';
 import type {
   Box3Like,
   ClipPlaneId,
   ClipPlaneState,
   ClipState,
+  FasciaLine,
   Manifest,
   Structure,
   UiLayer,
@@ -49,6 +51,11 @@ export interface ViewerState {
   isolateSet: ReadonlySet<string>;
   focusRegion: string | null;
 
+  // 筋膜線（FR-14）
+  fasciaLines: FasciaLine[];
+  lineVisible: Record<string, boolean>;
+  selectedLineId: string | null;
+
   // 載入
   requestedFiles: string[];
   loadedFiles: string[];
@@ -67,6 +74,8 @@ export interface ViewerState {
   setSideFilter: (filter: SideFilter) => void;
   selectStructure: (id: string) => void;
   clearSelection: () => void;
+  toggleLine: (id: string) => void;
+  selectLine: (id: string | null) => void;
   setMode: (mode: ViewerMode) => void;
   setFocusRegion: (region: string | null) => void;
   focusRegionPath: (region: string | null) => void;
@@ -110,6 +119,10 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
   isolateSet: new Set<string>(),
   focusRegion: null,
 
+  fasciaLines: [],
+  lineVisible: {},
+  selectedLineId: null,
+
   requestedFiles: [],
   loadedFiles: [],
   loading: null,
@@ -120,10 +133,19 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
   init: async () => {
     set({ error: null });
     try {
-      const { doc, manifest } = await loadAppData();
+      const { doc, manifest, fasciaLines } = await loadAppData();
       const byId: Record<string, Structure> = {};
       for (const s of doc.structures) byId[s.id] = s;
-      set({ dataVersion: doc.version, manifest, structures: doc.structures, byId });
+      const lineVisible: Record<string, boolean> = {};
+      for (const line of fasciaLines.lines) lineVisible[line.id] = true;
+      set({
+        dataVersion: doc.version,
+        manifest,
+        structures: doc.structures,
+        byId,
+        fasciaLines: fasciaLines.lines,
+        lineVisible,
+      });
       // 初始：全身（骨骼＋肌肉）一次載入（NFR-02 全身載入）
       const initial = [
         ...filesForUiLayer(manifest, 'bone'),
@@ -168,11 +190,29 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
       selectedId: id,
       mode: 'focus',
       isolateSet: computeIsolateSet(structures, id),
+      selectedLineId: null, // 線與結構的選取互斥（FR-14）
     });
     get().focusOnStructure(id);
   },
 
-  clearSelection: () => set({ selectedId: null, mode: 'normal', isolateSet: new Set<string>() }),
+  clearSelection: () =>
+    set({ selectedId: null, mode: 'normal', isolateSet: new Set<string>(), selectedLineId: null }),
+
+  toggleLine: (id) =>
+    set((s) => ({ lineVisible: { ...s.lineVisible, [id]: !(s.lineVisible[id] ?? true) } })),
+
+  selectLine: (id) => {
+    if (id === null) {
+      set((s) => (s.selectedLineId === null ? {} : { selectedLineId: null }));
+      return;
+    }
+    set({ selectedLineId: id, selectedId: null, mode: 'normal', isolateSet: new Set<string>() });
+    const line = get().fasciaLines.find((l) => l.id === id);
+    if (line) {
+      const { center, radius } = lineBoundingSphere(line);
+      get().requestFocus(center, Math.max(0.5, radius * 2.6));
+    }
+  },
 
   setMode: (mode) => {
     const { selectedId, structures } = get();

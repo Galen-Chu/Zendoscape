@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useViewerStore } from '../state/viewerStore';
 import { ModelFile } from './ModelFile';
+import { FasciaLines } from './FasciaLines';
 import { CameraRig } from './CameraRig';
 import { ScenePointerContext, type ScenePointerState } from './sceneEvents';
 import { applyClipState } from './clipping';
@@ -102,6 +103,7 @@ export function Viewer() {
             zoomSpeed={0.9}
             panSpeed={0.85}
           />
+          <FasciaLines />
           <CameraRig />
           <ClipSync />
         </ScenePointerContext.Provider>
