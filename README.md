@@ -54,7 +54,7 @@ scripts/           validate-data.mjs（npm run validate:data）
 | 2 進階透視與神經 | FR-10～12 | ✅ 完成（示意模型驗收；10 秒旋轉目視與 NFR-01/02 待實機）— `docs/acceptance-stage2.md` |
 | 3 軀幹筋膜殼與筋膜線 | FR-13～14 | ✅ 完成（示意模型驗收；殼不嵌入由數值自檢證明、截圖目視與 NFR-01/02 待實機）— `docs/acceptance-stage3.md` |
 | 4 意象訓練模式 | FR-15～18、21～22 | ✅ 完成（示意模型驗收；完整掃描練習已自動化跑通、語音實機聆聽與 NFR-01/02 待實機）— `docs/acceptance-stage4.md` |
-| 5 姿勢與動作 | FR-19～20 | 未開始 |
+| 5 姿勢與動作 | FR-19～20 | ✅ 完成（示意模型驗收；4 姿勢 IK 已單元驗證、截圖目視與 NFR-01/02 待實機）— `docs/acceptance-stage5.md` |
 
 ## 授權（雙授權，見 `docs/decisions.md`）
 
