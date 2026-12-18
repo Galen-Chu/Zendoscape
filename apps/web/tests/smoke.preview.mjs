@@ -422,6 +422,54 @@ try {
     (await page.locator('.fp-indicator').count()) === 0 && statSync(exitShot).size > 50_000,
   );
 
+  // FR-19 姿勢切換：4 個姿勢晶片；切換（600ms 補間）後持續渲染；可回站姿
+  const poseChips = page.locator('.pose-panel .pose-chips button');
+  const chipCount = await poseChips.count();
+  record('FR-19 姿勢面板列出預設姿勢（≥3）', chipCount >= 3, `晶片 ${chipCount}`);
+  await poseChips.filter({ hasText: '手臂上舉' }).click();
+  await page.waitForTimeout(900); // 補間 600ms + 餘裕
+  const armShot = resolve(shotDir, '15-pose-arms-up.png');
+  await page.locator('canvas').first().screenshot({ path: armShot });
+  record(
+    'FR-19 手臂上舉切換後仍渲染（平滑過渡無錯誤）',
+    statSync(armShot).size > 50_000,
+    `canvas ${statSync(armShot).size} bytes`,
+  );
+  await poseChips.filter({ hasText: '深蹲' }).click();
+  await page.waitForTimeout(900);
+  const squatShot = resolve(shotDir, '16-pose-squat.png');
+  await page.locator('canvas').first().screenshot({ path: squatShot });
+  record('FR-19 深蹲切換後仍渲染', statSync(squatShot).size > 50_000, `canvas ${statSync(squatShot).size} bytes`);
+  await poseChips.filter({ hasText: '站姿' }).click();
+  await page.waitForTimeout(900);
+  const backShot = resolve(shotDir, '16-pose-back.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: backShot });
+  record('FR-19 切回站姿後仍渲染', statSync(backShot).size > 50_000);
+
+  // FR-20 收縮標示：選肌肉 → 標示收縮中 → 面板列出 → 取消
+  await page.fill('input[type=search]', '股四頭肌');
+  await page.waitForSelector('.search-results button', { timeout: 5000 });
+  await page.locator('.search-results button').first().click();
+  await page.waitForSelector('.info-panel', { timeout: 8000 });
+  const markBtn = page.locator('.info-panel button', { hasText: '標示收縮中' });
+  await markBtn.click();
+  await page.waitForTimeout(400);
+  const contractedRows = await page.locator('.contracted-row').count();
+  const unmarkVisible = await page.locator('.info-panel button', { hasText: '取消收縮' }).isVisible();
+  record(
+    'FR-20 肌肉可標示收縮中（面板列出、可取消）',
+    contractedRows === 1 && unmarkVisible,
+    `收縮列 ${contractedRows}`,
+  );
+  const contractShot = resolve(shotDir, '17-contraction.png');
+  await page.locator('canvas').first().screenshot({ path: contractShot });
+  record('FR-20 收縮標示後持續渲染', statSync(contractShot).size > 50_000, `canvas ${statSync(contractShot).size} bytes`);
+  await page.locator('.info-panel button', { hasText: '取消收縮' }).click();
+  await page.waitForTimeout(300);
+  record('FR-20 取消收縮後清單清空', (await page.locator('.contracted-row').count()) === 0);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
   // 關於／來源頁
   await page.locator('.bottombar button', { hasText: '關於' }).click();
   await page.waitForSelector('.about-panel', { timeout: 5000 });
