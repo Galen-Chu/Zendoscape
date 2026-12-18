@@ -1,11 +1,11 @@
 /**
  * 建置產物瀏覽器煙霧測試（headless Chromium）：
- * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-14 的介面行為 → 截圖存證。
+ * 載入頁面 → 等 3D 模型載完 → 逐項驗證 FR-01～FR-18、FR-21～22 的介面行為 → 截圖存證。
  *
  * 執行：node tests/smoke.preview.mjs [port]（需先 npm run build && vite preview）
  */
 import { chromium } from 'playwright';
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +23,7 @@ const record = (id, ok, note = '') => {
 };
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
 const consoleErrors = [];
 page.on('console', (msg) => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -239,6 +239,188 @@ try {
   record('階段2：三層＋X光旋轉後仍持續渲染', statSync(rotShot).size > 50_000);
   await page.locator('.xray-card .switch').click(); // 關閉 X 光，還原
   await page.locator('.clip-row').nth(1).locator('input[type=checkbox]').uncheck();
+
+  // ---- 階段 4：意象訓練 ----
+
+  // FR-15 收藏視角：收藏 → 重新整理後仍在 → 套用 → 改名 → 刪除（IndexedDB）
+  await page.locator('.trainbar button', { hasText: '收藏視角' }).click();
+  await page.waitForSelector('.view-shelf', { timeout: 5000 });
+  await page.fill('.view-save-row input', '煙霧測試視角');
+  await page.locator('.view-save-row button', { hasText: '收藏' }).click();
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.layer-card', { timeout: 15000 });
+  await page.waitForSelector('.loading-overlay', { state: 'detached', timeout: 30000 });
+  await page.locator('.trainbar button', { hasText: '收藏視角' }).click();
+  await page.waitForSelector('.view-shelf', { timeout: 5000 });
+  const viewCount = await page.locator('.view-row').count();
+  record('FR-15 收藏視角重新整理後仍在', viewCount === 1, `列 ${viewCount}`);
+  await page.locator('.view-row .view-name').click(); // 套用
+  await page.waitForTimeout(800);
+  const applyShot = resolve(shotDir, '14-view-apply.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: applyShot });
+  record('FR-15 套用收藏視角後仍渲染', statSync(applyShot).size > 50_000, `canvas ${statSync(applyShot).size} bytes`);
+  await page.locator('.view-row .icon-btn').nth(0).click(); // ✎ 改名
+  await page.fill('.view-rename-input', '骨盆前視');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  const renamedText = await page.locator('.view-row .view-name').innerText();
+  record('FR-15 收藏視角可改名', renamedText.includes('骨盆前視'), renamedText);
+  await page.locator('.view-row .icon-btn').nth(1).click(); // ✕ 刪除
+  await page.waitForTimeout(300);
+  record('FR-15 收藏視角可刪除', (await page.locator('.view-row').count()) === 0);
+
+  // FR-16 掃描路線：內建列出；自訂建／加站／秒數；播放完整練習；暫停／跳站／結束
+  await page.locator('.trainbar button', { hasText: '掃描練習' }).click();
+  await page.waitForSelector('.route-panel', { timeout: 5000 });
+  const builtinRow = page.locator('.route-row', { hasText: '足底到頭頂' });
+  record('FR-16 內建路線列出', (await builtinRow.count()) === 1);
+  await page.fill('.route-new-row input', '快速測試');
+  await page.locator('.route-new-row button', { hasText: '新增路線' }).click();
+  await page.waitForSelector('.route-editor', { timeout: 5000 });
+  await page.fill('.station-add input[type=search]', '橫膈');
+  await page.waitForSelector('.station-add-results button', { timeout: 5000 });
+  await page.locator('.station-add-results button').first().click();
+  await page.waitForSelector('.station-row', { timeout: 5000 });
+  const secInput = page.locator('.station-row .station-seconds input');
+  await secInput.fill('1');
+  record('FR-16 可建立自訂路線並設定每站秒數', (await secInput.inputValue()) === '1');
+  await page.locator('.route-play-big').click(); // 播放完整練習（1 站 1 秒）
+  await page.waitForSelector('.scan-overlay', { timeout: 5000 });
+  const soloOverlay = await page.locator('.scan-overlay').innerText();
+  await page.waitForSelector('.scan-overlay', { state: 'detached', timeout: 10000 });
+  record(
+    '階段4標準：完整跑完一次掃描練習（播完回全身）',
+    soloOverlay.includes('橫膈') && (await page.locator('.scan-overlay').count()) === 0,
+  );
+  await page.locator('.trainbar button', { hasText: '掃描練習' }).click();
+  await builtinRow.locator('button', { hasText: '播放' }).click();
+  await page.waitForSelector('.scan-overlay', { timeout: 5000 });
+  await page.screenshot({ path: resolve(shotDir, '12-scan-player.png') });
+  const st1 = await page.locator('.scan-overlay .scan-station').innerText();
+  await page.locator('.scan-controls button').nth(1).click(); // ⏸ 暫停
+  const midBtn = await page.locator('.scan-controls button').nth(1).innerText();
+  record('FR-16 播放可暫停', midBtn.includes('▶'));
+  await page.locator('.scan-controls button').nth(1).click(); // ▶ 繼續
+  await page.locator('.scan-controls button').nth(2).click(); // ⏭ 跳站
+  await page.waitForTimeout(300);
+  const st2 = await page.locator('.scan-overlay .scan-station').innerText();
+  record('FR-16 播放可跳站', st1 !== st2, `${st1} → ${st2}`);
+  await page.locator('.scan-controls button').nth(3).click(); // ⏹ 結束
+  await page.waitForSelector('.scan-overlay', { state: 'detached', timeout: 5000 });
+  record('FR-16 播放可結束', true);
+
+  // FR-21 語音：偵測結果兩案——無中文語音 → 顯示提示（僅文字）；有 → 可用。
+  // （無語音分支在單元測試以假 speechSynthesis 決定性覆蓋；此處驗證實機行為）
+  await page.locator('.trainbar button', { hasText: '語音' }).first().click();
+  await page.waitForSelector('.speech-pop', { timeout: 5000 });
+  let zhVoice = null;
+  for (let i = 0; i < 40 && zhVoice === null; i++) {
+    zhVoice = await page.locator('.speech-pop').getAttribute('data-zh-voice');
+    if (zhVoice === null) await page.waitForTimeout(250);
+  }
+  if (zhVoice === 'false') {
+    const warnVisible = await page.locator('.speech-pop .warn').isVisible();
+    record('FR-21 無中文語音時顯示提示（僅文字）', warnVisible);
+  } else {
+    record('FR-21 偵測到中文語音（本機語音可用）', zhVoice === 'true', `data-zh-voice=${zhVoice}`);
+  }
+  const rateSlider = page.locator('.speech-pop input[type=range]');
+  await rateSlider.fill('1.2');
+  record('FR-21 語速可調', (await rateSlider.inputValue()) === '1.2');
+  await page.locator('.trainbar button', { hasText: '語音' }).first().click(); // 收起
+
+  // FR-22 筆記：點選顯示筆記數＋最新一則；新增；匯出 JSON；匯入（同 id 不重複）
+  await page.fill('input[type=search]', '髂腰');
+  await page.waitForSelector('.search-results button', { timeout: 5000 });
+  await page.locator('.search-results button').first().click();
+  await page.waitForSelector('.info-panel', { timeout: 8000 });
+  const noteCount0 = await page.locator('.note-summary-count').innerText();
+  record('FR-22 點選結構顯示筆記數', noteCount0.includes('筆記'), noteCount0);
+  await page.locator('.note-summary button', { hasText: '筆記' }).click();
+  await page.waitForSelector('.notes-panel', { timeout: 5000 });
+  await page.fill('.note-add textarea', '左側較緊，熱身後改善');
+  await page.fill('.note-add-row input', '緊繃, 左側');
+  await page.locator('.note-add-row button', { hasText: '新增筆記' }).click();
+  await page.waitForSelector('.note-card', { timeout: 5000 });
+  const noteCount1 = await page.locator('.note-summary-count').innerText();
+  const latestText = await page.locator('.note-summary-latest').innerText();
+  record(
+    'FR-22 新增後顯示筆記數與最新一則',
+    noteCount1.includes('1') && latestText.includes('熱身'),
+    noteCount1,
+  );
+  const dlPromise = page.waitForEvent('download', { timeout: 8000 });
+  await page.locator('.note-io button', { hasText: '匯出 JSON' }).click();
+  const dl = await dlPromise;
+  const exportPath = resolve(shotDir, 'notes-export.tmp.json');
+  await dl.saveAs(exportPath);
+  const exported = JSON.parse(readFileSync(exportPath, 'utf8'));
+  record('FR-22 筆記可匯出 JSON', exported.kind === 'notes' && exported.notes.length >= 1);
+  // 匯入：以匯出檔改 id 造一則外來筆記 → 新增 1；再匯入同檔 → 略過 1（同 id 不重複）
+  const importPath = resolve(shotDir, 'notes-import.tmp.json');
+  writeFileSync(
+    importPath,
+    JSON.stringify({
+      notes: [
+        { ...exported.notes[0], id: 'note-smoke-external', content: '外部匯入筆記', tags: ['外來'] },
+      ],
+    }),
+  );
+  const fc1 = page.waitForEvent('filechooser');
+  await page.locator('.note-io button', { hasText: '匯入 JSON' }).click();
+  await (await fc1).setFiles(importPath);
+  await page.waitForSelector('.note-io-message', { timeout: 5000 });
+  const msg1 = await page.locator('.note-io-message').innerText();
+  record('FR-22 可從 JSON 匯入', msg1.includes('新增 1'), msg1);
+  const fc2 = page.waitForEvent('filechooser');
+  await page.locator('.note-io button', { hasText: '匯入 JSON' }).click();
+  await (await fc2).setFiles(importPath);
+  await page.waitForTimeout(600);
+  const msg2 = await page.locator('.note-io-message').innerText();
+  record('FR-22 同 id 筆記匯入不重複', msg2.includes('新增 0') && msg2.includes('略過 1'), msg2);
+  await page.locator('.notes-panel button', { hasText: '關閉' }).click();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // FR-17 呼吸動畫：開關＋節奏可調（吸／吐秒數），開啟後持續渲染
+  await page.locator('.trainbar button', { hasText: '呼吸' }).first().click();
+  await page.waitForSelector('.breath-pop', { timeout: 5000 });
+  await page.locator('.breath-pop input[type=checkbox]').check();
+  const inhaleSlider = page.locator('.breath-pop input[type=range]').nth(0);
+  const exhaleSlider = page.locator('.breath-pop input[type=range]').nth(1);
+  await inhaleSlider.fill('6');
+  await exhaleSlider.fill('2');
+  const rhythmOk =
+    (await inhaleSlider.inputValue()) === '6' && (await exhaleSlider.inputValue()) === '2';
+  await page.waitForTimeout(1200);
+  const breathShot = resolve(shotDir, '13-breath.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: breathShot });
+  record(
+    'FR-17 呼吸動畫節奏可調且持續渲染',
+    rhythmOk && statSync(breathShot).size > 50_000,
+    `canvas ${statSync(breathShot).size} bytes`,
+  );
+  await page.screenshot({ path: resolve(shotDir, '13-breath.png') });
+  await page.locator('.breath-pop input[type=checkbox]').uncheck();
+  await page.locator('.trainbar button', { hasText: '呼吸' }).first().click(); // 收起
+
+  // FR-18 第一人稱視角：進入渲染、Esc 退出後仍渲染
+  await page.locator('.trainbar button', { hasText: '體內視角' }).first().click();
+  await page.waitForSelector('.fp-indicator', { timeout: 5000 });
+  await page.waitForTimeout(800);
+  const fpShot = resolve(shotDir, '15-fp.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: fpShot });
+  record('FR-18 進入體內視角並渲染', statSync(fpShot).size > 50_000, `canvas ${statSync(fpShot).size} bytes`);
+  await page.screenshot({ path: resolve(shotDir, '14-first-person.png') });
+  await page.keyboard.press('Escape'); // FR-18 退出
+  await page.waitForTimeout(700);
+  const exitShot = resolve(shotDir, '15-fp-exit.tmp.png');
+  await page.locator('canvas').first().screenshot({ path: exitShot });
+  record(
+    'FR-18 Esc 退出體內視角後仍渲染',
+    (await page.locator('.fp-indicator').count()) === 0 && statSync(exitShot).size > 50_000,
+  );
 
   // 關於／來源頁
   await page.locator('.bottombar button', { hasText: '關於' }).click();

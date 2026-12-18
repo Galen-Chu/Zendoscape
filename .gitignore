@@ -34,8 +34,9 @@ pipeline/terms_todo.csv
 # 測試覆蓋率
 coverage/
 
-# 煙霧測試暫存截圖（比對用，不提交）
+# 煙霧測試暫存截圖與筆記匯出入測試檔（比對用，不提交）
 pipeline/smoke/*.tmp.png
+pipeline/smoke/*.tmp.json
 
 # Python 快取（py_compile 檢查殘留）
 __pycache__/
