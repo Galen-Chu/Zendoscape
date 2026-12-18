@@ -1,6 +1,6 @@
 # 資料管線現況報告（步驟 8 產出）
 
-日期：2026-12-17（階段 3 更新）　管線版本：開發示意資料 `dev-3`
+日期：2026-12-18（階段 4 更新）　管線版本：開發示意資料 `dev-4`
 
 ## 摘要
 
@@ -8,6 +8,12 @@
 步驟 1–7）以**腳本交付、未執行**；目前 repo 內的模型與資料由 `pipeline/dev/gen-dev-models.mjs`
 產生的**開發示意模型**取代，讓 FR-01～FR-14 可以端到端開發與驗收。應用程式偵測到
 manifest 版本以 `dev` 開頭時，會在畫面上顯示「示意模型」橫幅。
+
+`dev-4` 新增**意象訓練資料**（FR-16/17）：`structures.json` 為橫膈與左右肋骨加上
+`motion` 標記（`breath-diaphragm`／`breath-ribcage`，呼吸動畫的角色由資料驅動，
+NFR-09）；新增 `data/scan-routes.json`——2 條內建掃描路線（足底到頭頂 11 站、
+背部覺察 8 站），每站含結構 id、停留秒數與提示語，寫出前有站點存在性交叉自檢。
+幾何與 `dev-3` 完全相同（glb 位元組不變）。
 
 `dev-3` 新增**軀幹筋膜殼與筋膜線**（FR-13/14）：6 個筋膜殼結構（胸腰筋膜後/中/前層、
 腹部筋膜、腹直肌鞘左右）與 13 條筋膜線（Anatomy Trains 7 條＋Vleeming 吊帶 3 條×左右）。
@@ -37,10 +43,13 @@ manifest 版本以 `dev` 開頭時，會在畫面上顯示「示意模型」橫�
 | **合計（13 glb，manifest 計量）** | **926.0 KB** | **46,368** | **73** |
 
 - NFR-03 上限 60 MB → **佔用 1.5%**，餘裕充足（真實模型減面後預估 15–40 MB）。
-- `data/structures.json`：73 結構（骨 26、肌肉 26、神經 15、筋膜殼 6），全數通過
-  `schemas/structure.schema.json` 與交叉一致性檢查（`npm run validate:data`）。
-- `data/fascia-lines.json`：13 條線（`dev-3`），全數通過 `schemas/fascia-line.schema.json`
+- `data/structures.json`：73 結構（骨 26、肌肉 26、神經 15、筋膜殼 6；其中 3 筆帶
+  `motion` 呼吸標記），全數通過 `schemas/structure.schema.json` 與交叉一致性檢查
+  （`npm run validate:data`）。
+- `data/fascia-lines.json`：13 條線（`dev-3` 起），全數通過 `schemas/fascia-line.schema.json`
   與交叉一致性（錨點結構存在、逐段實證、末段無 evidence）。
+- `data/scan-routes.json`：2 條內建掃描路線（`dev-4` 起），通過
+  `schemas/scan-route.schema.json` 與交叉一致性（站點結構存在、id 無重複）。
 - 未對照結構數（步驟 2 的 unmatched）：不適用——示意資料的 id 全部為自建 `EX-DEV-*`。
 
 ## 真實管線待辦（取得 Blender＋Z-Anatomy 後）
