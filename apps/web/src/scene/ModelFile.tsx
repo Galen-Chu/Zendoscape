@@ -9,6 +9,8 @@ import { LAYER_RENDER_ORDER, type Box3Like } from '../data/types';
 import { useViewerStore } from '../state/viewerStore';
 import { makeLayerMaterial, MODEL_BASE_URL, setMaterialXRay } from './constants';
 import { registerBreathObject, unregisterBreathObject } from './breathMotion';
+import { registerStructureObject, unregisterStructureObject } from './structureRegistry';
+import { box3ToSphere } from './boxes';
 import { PICK_TOLERANCE_PX, useScenePointer } from './sceneEvents';
 
 // Draco 解碼器放在本機（vite 插件由 three 套件複製），離線可用（NFR-05）。
@@ -35,6 +37,7 @@ export function ModelFile({ path }: { path: string }) {
       mesh.material = makeLayerMaterial(structure.layer);
       const worldBox = new THREE.Box3().setFromObject(mesh);
       boxes.push([mesh.name, box3ToSphere(worldBox)]);
+      registerStructureObject(structure.id, mesh); // 姿勢驅動（FR-19）查用
       // FR-17：呼吸動畫角色登錄（橫膈／肋骨；資料驅動，無 id 寫死）
       if (structure.motion) {
         registerBreathObject(structure.id, structure.motion, mesh);
@@ -46,6 +49,7 @@ export function ModelFile({ path }: { path: string }) {
     store.markFileLoaded(path);
     return () => {
       for (const id of breathIds) unregisterBreathObject(id);
+      for (const [id] of boxes) unregisterStructureObject(id);
     };
   }, [gltf, path]);
 
@@ -62,6 +66,7 @@ export function ModelFile({ path }: { path: string }) {
     })),
   );
   const xrayEnabled = useViewerStore((s) => s.xrayEnabled);
+  const contractedIds = useViewerStore((s) => s.contractedIds);
   const { hoveredId } = useScenePointer();
 
   useEffect(() => {
@@ -82,6 +87,10 @@ export function ModelFile({ path }: { path: string }) {
       if (app.highlighted) {
         mat.emissive.set('#f2a54a');
         mat.emissiveIntensity = 0.55;
+      } else if (contractedIds.has(structure.id)) {
+        // FR-20：收縮中＝暖橘發光；只改材質，形狀不變
+        mat.emissive.set('#e0562e');
+        mat.emissiveIntensity = 0.85;
       } else if (hoveredId === structure.id) {
         mat.emissive.set('#f2a54a');
         mat.emissiveIntensity = 0.22;
@@ -89,7 +98,7 @@ export function ModelFile({ path }: { path: string }) {
         mat.emissiveIntensity = 0;
       }
     });
-  }, [gltf, input, hoveredId, xrayEnabled]);
+  }, [gltf, input, hoveredId, xrayEnabled, contractedIds]);
 
   // FR-10：X 光開關 → 切換所有材質的 USE_XRAY define（兩種變體各編譯一次）
   useEffect(() => {
@@ -124,13 +133,4 @@ export function ModelFile({ path }: { path: string }) {
       onPointerOut={() => setHoveredId(null)}
     />
   );
-}
-
-function box3ToSphere(box: THREE.Box3): Box3Like {
-  const center = new THREE.Vector3();
-  const size = new THREE.Vector3();
-  box.getCenter(center);
-  box.getSize(size);
-  const radius = Math.hypot(size.x, size.y, size.z) / 2 || 0.01;
-  return { center: [center.x, center.y, center.z], radius };
 }

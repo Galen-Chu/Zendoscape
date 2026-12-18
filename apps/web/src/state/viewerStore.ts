@@ -12,6 +12,7 @@ import type {
   ClipState,
   FasciaLine,
   Manifest,
+  Pose,
   SavedView,
   ScanRoute,
   ScanStation,
@@ -59,6 +60,12 @@ export interface BreathState {
   exhaleSec: number;
 }
 
+/** 姿勢指令（FR-19）：PoseDriver 依 nonce 執行補間 */
+export interface PoseCmd {
+  nonce: number;
+  poseId: string;
+}
+
 export interface ViewerState {
   // 資料
   dataVersion: string;
@@ -98,6 +105,12 @@ export interface ViewerState {
   speech: SpeechState;
   breath: BreathState;
   firstPerson: boolean;
+
+  // 姿勢與動作（階段 5）
+  poses: Pose[];
+  activePoseId: string | null;
+  poseCmd: PoseCmd | null;
+  contractedIds: ReadonlySet<string>;
 
   // 載入
   requestedFiles: string[];
@@ -164,6 +177,10 @@ export interface ViewerState {
   setBreathInhale: (sec: number) => void;
   setBreathExhale: (sec: number) => void;
   setFirstPerson: (on: boolean) => void;
+
+  // 姿勢與動作 actions（FR-19/20）
+  setPose: (poseId: string) => void;
+  toggleContraction: (id: string) => void;
 }
 
 const DEFAULT_OPACITY: Record<UiLayer, number> = { bone: 1, muscle: 0.55, fascia_nerve: 0.5 };
@@ -262,6 +279,11 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
   breath: initialPrefs.breath,
   firstPerson: false,
 
+  poses: [],
+  activePoseId: null,
+  poseCmd: null,
+  contractedIds: new Set<string>(),
+
   requestedFiles: [],
   loadedFiles: [],
   loading: null,
@@ -278,7 +300,7 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
         idbGetAll<ScanRoute>('routes'),
         idbGetAll<StructureNote>('notes'),
       ]);
-      const { doc, manifest, fasciaLines, scanRoutes } = appData;
+      const { doc, manifest, fasciaLines, scanRoutes, poses } = appData;
       const byId: Record<string, Structure> = {};
       for (const s of doc.structures) byId[s.id] = s;
       const lineVisible: Record<string, boolean> = {};
@@ -294,6 +316,9 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
         scanCustomRoutes: customRoutes,
         savedViews,
         notes: sortNotesDesc(notes),
+        poses: poses.poses,
+        // 預設姿勢＝第一個（資料檔將「站姿」排在首位，空變換＝中立）
+        activePoseId: poses.poses[0]?.id ?? null,
       });
       // 初始：全身（骨骼＋肌肉）一次載入（NFR-02 全身載入）
       const initial = [
@@ -766,6 +791,23 @@ export const useViewerStore = create<ViewerState>()((set, get) => ({
     if (get().firstPerson === on) return;
     set({ firstPerson: on });
     if (on) set({ scan: DEFAULT_SCAN }); // 進入 FP 時結束掃描（兩種模式互斥）
+  },
+
+  // ---- FR-19 姿勢切換（補間由 scene/PoseDriver 執行） ----
+  setPose: (poseId) => {
+    const s = get();
+    if (!s.poses.some((p) => p.id === poseId) || s.activePoseId === poseId) return;
+    set({ activePoseId: poseId, poseCmd: { nonce: ++cameraNonce, poseId } });
+  },
+
+  // ---- FR-20 收縮標示（僅肌肉；以發光呈現，形狀不變） ----
+  toggleContraction: (id) => {
+    const s = get();
+    if (s.byId[id]?.layer !== 'muscle') return; // 僅肌肉可標示
+    const next = new Set(s.contractedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    set({ contractedIds: next });
   },
 }));
 

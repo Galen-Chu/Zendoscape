@@ -8,6 +8,7 @@ import { FasciaLines } from './FasciaLines';
 import { CameraRig } from './CameraRig';
 import { Breath } from './Breath';
 import { FirstPerson } from './FirstPerson';
+import { PoseDriver } from './PoseDriver';
 import { ScenePointerContext, type ScenePointerState } from './sceneEvents';
 import { applyClipState } from './clipping';
 import { ViewButtons } from '../ui/ViewButtons';
@@ -110,6 +111,7 @@ export function Viewer() {
           <FasciaLines />
           <CameraRig />
           <Breath />
+          <PoseDriver />
           <FirstPerson />
           <ClipSync />
         </ScenePointerContext.Provider>

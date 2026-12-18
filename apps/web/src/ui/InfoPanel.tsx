@@ -140,6 +140,8 @@ export function InfoPanel() {
   const setMode = useViewerStore((s) => s.setMode);
   const clearSelection = useViewerStore((s) => s.clearSelection);
   const focusOnStructure = useViewerStore((s) => s.focusOnStructure);
+  const contractedIds = useViewerStore((s) => s.contractedIds);
+  const toggleContraction = useViewerStore((s) => s.toggleContraction);
 
   if (!selected && selectedLineId) return <LineInfoCard />;
   if (!selected) return null;
@@ -211,6 +213,18 @@ export function InfoPanel() {
         >
           {zhTW.info.isolateMode}
         </button>
+        {selected.layer === 'muscle' && (
+          <button
+            type="button"
+            className={`chip ${contractedIds.has(selected.id) ? 'chip-contracted' : ''}`}
+            aria-pressed={contractedIds.has(selected.id)}
+            onClick={() => toggleContraction(selected.id)}
+          >
+            {contractedIds.has(selected.id)
+              ? zhTW.training.poses.unmark
+              : zhTW.training.poses.mark}
+          </button>
+        )}
         <button type="button" className="chip" onClick={() => focusOnStructure(selected.id)}>
           ↺
         </button>

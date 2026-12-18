@@ -244,6 +244,14 @@ export const zhTW = {
       noStructure: '先點選一個結構再新增筆記',
       structureLabel: '目前結構',
     },
+    poses: {
+      title: '姿勢',
+      contractionTitle: '收縮標示',
+      contractionHint: '點選肌肉後，在資訊面板按「標示收縮中」',
+      contractionNote: '收縮以發光顏色呈現，肌肉形狀不變',
+      mark: '標示收縮中',
+      unmark: '取消收縮',
+    },
   },
   a11y: {
     rotateHint: '拖曳旋轉、滾輪或雙指縮放、右鍵或雙指平移',

@@ -34,6 +34,25 @@ export function breathEntryList(): BreathEntry[] {
   return [...entries.values()];
 }
 
+/** 姿勢補間期間懸置呼吸（避免兩個驅動同時寫 position） */
+let suspended = false;
+
+export function suspendBreath(flag: boolean): void {
+  suspended = flag;
+}
+
+export function isBreathSuspended(): boolean {
+  return suspended;
+}
+
+/** 姿勢定位完成後重捕基準（呼吸幅度疊加在新姿勢之上） */
+export function recaptureBreathBases(): void {
+  for (const e of entries.values()) {
+    e.basePosition.copy(e.object.position);
+    e.baseScale.copy(e.object.scale);
+  }
+}
+
 /**
  * 呼吸相位：0（吐氣底）→ 1（吸滿）→ 0。吸氣段前 15% 略作停頓前的緩啟，
  * 兩段皆用餘弦緩動，節奏可調（吸／吐秒數獨立，FR-17）。

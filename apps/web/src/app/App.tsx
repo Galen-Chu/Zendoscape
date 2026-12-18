@@ -7,6 +7,7 @@ import { RegionTree } from '../ui/RegionTree';
 import { LayerControls } from '../ui/LayerControls';
 import { ClipPanel } from '../ui/ClipPanel';
 import { FasciaLinePanel } from '../ui/FasciaLinePanel';
+import { PosePanel } from '../ui/PosePanel';
 import { AboutPanel } from '../ui/AboutPanel';
 import { TrainingBar } from '../ui/TrainingBar';
 import { ScanPlayer } from '../ui/ScanPlayer';
@@ -70,6 +71,7 @@ export default function App() {
         <LayerControls />
         <ClipPanel />
         <FasciaLinePanel />
+        <PosePanel />
       </aside>
 
       <footer className="bottombar">

@@ -6,6 +6,7 @@ import {
   applyBreathTransforms,
   breathEntryList,
   breathPhase,
+  isBreathSuspended,
   resetBreathTransforms,
 } from './breathMotion';
 
@@ -22,6 +23,7 @@ export function Breath() {
   useFrame(() => {
     const entries = breathEntryList();
     if (entries.length === 0) return;
+    if (isBreathSuspended()) return; // 姿勢補間中（PoseDriver 負責）
     if (!breath.enabled) {
       if (dirtyRef.current) {
         resetBreathTransforms(entries);

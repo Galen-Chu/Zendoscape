@@ -1622,3 +1622,60 @@ input[type='range']::-moz-range-thumb {
 .fp-indicator {
   border-color: var(--accent);
 }
+
+/* ---------------------------------------------------------------------------
+ * 姿勢與收縮標示（階段 5）
+ * --------------------------------------------------------------------------- */
+
+.pose-panel .pose-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pose-contraction {
+  margin-top: 10px;
+}
+
+.pose-contraction h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.contracted-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contracted-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.contracted-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e0562e;
+  box-shadow: 0 0 6px rgba(224, 86, 46, 0.8);
+  flex: none;
+}
+
+.contracted-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-contracted {
+  border-color: #e0562e;
+  color: #ff8a5e;
+}

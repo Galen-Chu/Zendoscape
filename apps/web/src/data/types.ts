@@ -154,3 +154,28 @@ export interface StructureNote {
   content: string;
   tags: string[];
 }
+
+/** 預設姿勢（FR-19）：對應 schemas/pose.schema.json；骨骼擺位＝繞樞紐旋轉＋平移 */
+export interface PoseTransform {
+  structure_id: string;
+  /** 旋轉樞紐（原始座標系的關節位置） */
+  pivot: [number, number, number];
+  /** 歐拉角 XYZ（度） */
+  rotate: [number, number, number];
+  /** 旋轉後的整體平移 */
+  offset: [number, number, number];
+}
+
+export interface Pose {
+  id: string;
+  name_zh: string;
+  builtin?: boolean;
+  description_zh?: string;
+  /** 空陣列＝中立站姿 */
+  transforms: PoseTransform[];
+}
+
+export interface PosesDoc {
+  version: string;
+  poses: Pose[];
+}
