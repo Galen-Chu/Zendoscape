@@ -1,0 +1,114 @@
+{
+  "version": "dev-4",
+  "routes": [
+    {
+      "id": "EX-ROUTE-back-awareness",
+      "name_zh": "背部覺察",
+      "builtin": true,
+      "stations": [
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "seconds": 8,
+          "prompt_zh": "坐骨向下扎根"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "seconds": 8,
+          "prompt_zh": "左側豎脊肌像溫和的支架"
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "seconds": 8,
+          "prompt_zh": "右側也一樣，兩邊平衡"
+        },
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "seconds": 12,
+          "prompt_zh": "脊柱一節一節向上堆疊"
+        },
+        {
+          "structure_id": "EX-DEV-spinal-cord",
+          "seconds": 10,
+          "prompt_zh": "神經安靜地傳遞訊息"
+        },
+        {
+          "structure_id": "EX-DEV-tlf-posterior",
+          "seconds": 10,
+          "prompt_zh": "背側的筋膜像一件外衣"
+        },
+        {
+          "structure_id": "EX-DEV-brainstem",
+          "seconds": 8,
+          "prompt_zh": "呼吸在這裡自動發生"
+        },
+        {
+          "structure_id": "EX-DEV-brain",
+          "seconds": 10,
+          "prompt_zh": "整個背部安靜而清醒"
+        }
+      ]
+    },
+    {
+      "id": "EX-ROUTE-sole-to-crown",
+      "name_zh": "足底到頭頂",
+      "builtin": true,
+      "stations": [
+        {
+          "structure_id": "EX-DEV-foot-bones-R",
+          "seconds": 8,
+          "prompt_zh": "重量落在腳掌，像大樹的根"
+        },
+        {
+          "structure_id": "EX-DEV-gastrocnemius-R",
+          "seconds": 8,
+          "prompt_zh": "感覺小腿後側的支撐"
+        },
+        {
+          "structure_id": "EX-DEV-quadriceps-femoris-R",
+          "seconds": 10,
+          "prompt_zh": "大腿前側輕輕上提，不用力"
+        },
+        {
+          "structure_id": "EX-DEV-pelvis",
+          "seconds": 10,
+          "prompt_zh": "骨盆像一只碗，安穩放下"
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "seconds": 10,
+          "prompt_zh": "腹部柔軟，讓呼吸自然下沉"
+        },
+        {
+          "structure_id": "EX-DEV-diaphragm",
+          "seconds": 12,
+          "prompt_zh": "吸氣時橫膈下降，吐氣時回升"
+        },
+        {
+          "structure_id": "EX-DEV-sternum",
+          "seconds": 8,
+          "prompt_zh": "胸口打開而不用力"
+        },
+        {
+          "structure_id": "EX-DEV-rib-L",
+          "seconds": 8,
+          "prompt_zh": "肋骨隨呼吸微微開合"
+        },
+        {
+          "structure_id": "EX-DEV-rib-R",
+          "seconds": 8,
+          "prompt_zh": "另一側也一樣，兩邊平衡"
+        },
+        {
+          "structure_id": "EX-DEV-cranium",
+          "seconds": 8,
+          "prompt_zh": "頭頂輕輕向天空延伸"
+        },
+        {
+          "structure_id": "EX-DEV-brain",
+          "seconds": 10,
+          "prompt_zh": "安靜地覺察整個身體"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": "dev-3",
+  "version": "dev-4",
   "structures": [
     {
       "id": "EX-DEV-abdominal-fascia",
@@ -237,7 +237,8 @@
       "aliases_zh": [
         "橫膈膜",
         "膈肌"
-      ]
+      ],
+      "motion": "breath-diaphragm"
     },
     {
       "id": "EX-DEV-erector-spinae-L",
@@ -877,7 +878,8 @@
         "EX-DEV-sternum"
       ],
       "mesh": "trunk_bone.glb#EX-DEV-rib-L",
-      "source": "custom"
+      "source": "custom",
+      "motion": "breath-ribcage"
     },
     {
       "id": "EX-DEV-rib-R",
@@ -893,7 +895,8 @@
         "EX-DEV-sternum"
       ],
       "mesh": "trunk_bone.glb#EX-DEV-rib-R",
-      "source": "custom"
+      "source": "custom",
+      "motion": "breath-ribcage"
     },
     {
       "id": "EX-DEV-scapula-L",

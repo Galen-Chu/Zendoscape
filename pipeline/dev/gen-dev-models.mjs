@@ -442,8 +442,8 @@ const DEV_STRUCTURES = [
   // ---- 軀幹：骨 ----
   { id: 'EX-DEV-vertebral-column', name_zh: '脊柱', name_zh_source: 'naer', name_en: 'Vertebral column', name_la: 'Columna vertebralis', layer: 'bone', region: 'trunk/back', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-vertebral-column', source: 'custom', adjacent_ids: ['EX-DEV-pelvis', 'EX-DEV-cranium'], shape: { kind: 'capsule', radius: 0.025, length: 0.5 }, t: { position: [0, 1.32, -0.025] } },
   { id: 'EX-DEV-sternum', name_zh: '胸骨', name_zh_source: 'naer', name_en: 'Sternum', name_la: 'Sternum', layer: 'bone', region: 'trunk/chest', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-sternum', source: 'custom', adjacent_ids: ['EX-DEV-rib-L', 'EX-DEV-rib-R'], shape: { kind: 'box', size: [0.05, 0.16, 0.02] }, t: { position: [0, 1.29, 0.065] } },
-  { id: 'EX-DEV-rib-L', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'left', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [-0.03, 1.3, 0], rotation: [0, -90 * D2R, 0] } },
-  { id: 'EX-DEV-rib-R', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'right', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [0.03, 1.3, 0], rotation: [0, 90 * D2R, 0] } },
+  { id: 'EX-DEV-rib-L', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'left', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], motion: 'breath-ribcage', shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [-0.03, 1.3, 0], rotation: [0, -90 * D2R, 0] } },
+  { id: 'EX-DEV-rib-R', name_zh: '肋骨', name_zh_source: 'naer', name_en: 'Rib', name_la: 'Costa', layer: 'bone', region: 'trunk/chest', side: 'right', parent_id: 'EX-DEV-vertebral-column', mesh: 'trunk_bone.glb#EX-DEV-rib-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum'], motion: 'breath-ribcage', shape: { kind: 'torus', major: 0.115, minor: 0.016, arc: Math.PI * 1.15 }, t: { position: [0.03, 1.3, 0], rotation: [0, 90 * D2R, 0] } },
   { id: 'EX-DEV-pelvis', name_zh: '骨盆', name_zh_source: 'naer', name_en: 'Pelvis', name_la: 'Pelvis', layer: 'bone', region: 'trunk/pelvis', side: 'midline', mesh: 'trunk_bone.glb#EX-DEV-pelvis', source: 'custom', adjacent_ids: ['EX-DEV-femur-L', 'EX-DEV-femur-R', 'EX-DEV-vertebral-column'], shape: { kind: 'torus', major: 0.13, minor: 0.045, arc: Math.PI }, t: { position: [0, 1.02, 0] } },
   // ---- 軀幹：肌 ----
   { id: 'EX-DEV-pectoralis-major-L', name_zh: '胸大肌', name_zh_source: 'naer', name_en: 'Pectoralis major', name_la: 'Musculus pectoralis major', layer: 'muscle', region: 'trunk/chest', side: 'left', mesh: 'trunk_muscle.glb#EX-DEV-pectoralis-major-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-humerus-L'], shape: { kind: 'box', size: [0.13, 0.12, 0.03] }, t: { position: [-0.085, 1.31, 0.07] } },
@@ -453,7 +453,7 @@ const DEV_STRUCTURES = [
   { id: 'EX-DEV-external-oblique-R', name_zh: '腹外斜肌', name_zh_source: 'naer', name_en: 'External oblique', name_la: 'Musculus obliquus externus abdominis', layer: 'muscle', region: 'trunk/abdomen', side: 'right', mesh: 'trunk_muscle.glb#EX-DEV-external-oblique-R', source: 'custom', adjacent_ids: ['EX-DEV-rectus-abdominis'], shape: { kind: 'box', size: [0.04, 0.26, 0.13] }, t: { position: [0.115, 1.12, 0] } },
   { id: 'EX-DEV-erector-spinae-L', name_zh: '豎脊肌', name_zh_source: 'naer', name_en: 'Erector spinae', name_la: 'Musculus erector spinae', layer: 'muscle', region: 'trunk/back', side: 'left', mesh: 'trunk_muscle.glb#EX-DEV-erector-spinae-L', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column'], shape: { kind: 'capsule', radius: 0.03, length: 0.42 }, t: { position: [-0.035, 1.3, -0.06] } },
   { id: 'EX-DEV-erector-spinae-R', name_zh: '豎脊肌', name_zh_source: 'naer', name_en: 'Erector spinae', name_la: 'Musculus erector spinae', layer: 'muscle', region: 'trunk/back', side: 'right', mesh: 'trunk_muscle.glb#EX-DEV-erector-spinae-R', source: 'custom', adjacent_ids: ['EX-DEV-vertebral-column'], shape: { kind: 'capsule', radius: 0.03, length: 0.42 }, t: { position: [0.035, 1.3, -0.06] } },
-  { id: 'EX-DEV-diaphragm', name_zh: '橫膈', name_zh_source: 'naer', aliases_zh: ['橫膈膜', '膈肌'], name_en: 'Diaphragm', name_la: 'Diaphragma', layer: 'muscle', region: 'trunk/chest', side: 'midline', mesh: 'trunk_muscle.glb#EX-DEV-diaphragm', source: 'custom', adjacent_ids: ['EX-DEV-rib-L', 'EX-DEV-rib-R'], shape: { kind: 'sphere', radius: 0.135, scale: [1, 0.28, 0.85] }, t: { position: [0, 1.19, 0] } },
+  { id: 'EX-DEV-diaphragm', name_zh: '橫膈', name_zh_source: 'naer', aliases_zh: ['橫膈膜', '膈肌'], name_en: 'Diaphragm', name_la: 'Diaphragma', layer: 'muscle', region: 'trunk/chest', side: 'midline', mesh: 'trunk_muscle.glb#EX-DEV-diaphragm', source: 'custom', adjacent_ids: ['EX-DEV-rib-L', 'EX-DEV-rib-R'], motion: 'breath-diaphragm', shape: { kind: 'sphere', radius: 0.135, scale: [1, 0.28, 0.85] }, t: { position: [0, 1.19, 0] } },
   // ---- 上肢：骨 ----
   { id: 'EX-DEV-clavicle-L', name_zh: '鎖骨', name_zh_source: 'naer', name_en: 'Clavicle', name_la: 'Clavicula', layer: 'bone', region: 'upper_limb/shoulder', side: 'left', mesh: 'upper_limb_bone.glb#EX-DEV-clavicle-L', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-scapula-L'], shape: { kind: 'capsule', radius: 0.013, length: 0.12 }, t: { position: [-0.075, 1.415, 0.03], rotation: [0, 0, 8 * D2R] } },
   { id: 'EX-DEV-clavicle-R', name_zh: '鎖骨', name_zh_source: 'naer', name_en: 'Clavicle', name_la: 'Clavicula', layer: 'bone', region: 'upper_limb/shoulder', side: 'right', mesh: 'upper_limb_bone.glb#EX-DEV-clavicle-R', source: 'custom', adjacent_ids: ['EX-DEV-sternum', 'EX-DEV-scapula-R'], shape: { kind: 'capsule', radius: 0.013, length: 0.12 }, t: { position: [0.075, 1.415, 0.03], rotation: [0, 0, -8 * D2R] } },
@@ -641,7 +641,45 @@ function buildGeom(s) {
 
 const REGIONS = ['head_neck', 'trunk', 'upper_limb', 'lower_limb'];
 const LAYERS = ['bone', 'muscle', 'nerve', 'fascia_shell'];
-const DATA_VERSION = 'dev-3';
+// 內建掃描路線（FR-16）：意象訓練用的站序與提示語（FR-21 朗讀同一份文字）。
+// 只引用本資料集的結構 id；寫出前有交叉自檢。
+const SCAN_ROUTES = [
+  {
+    id: 'EX-ROUTE-sole-to-crown',
+    name_zh: '足底到頭頂',
+    builtin: true,
+    stations: [
+      { structure_id: 'EX-DEV-foot-bones-R', seconds: 8, prompt_zh: '重量落在腳掌，像大樹的根' },
+      { structure_id: 'EX-DEV-gastrocnemius-R', seconds: 8, prompt_zh: '感覺小腿後側的支撐' },
+      { structure_id: 'EX-DEV-quadriceps-femoris-R', seconds: 10, prompt_zh: '大腿前側輕輕上提，不用力' },
+      { structure_id: 'EX-DEV-pelvis', seconds: 10, prompt_zh: '骨盆像一只碗，安穩放下' },
+      { structure_id: 'EX-DEV-rectus-abdominis', seconds: 10, prompt_zh: '腹部柔軟，讓呼吸自然下沉' },
+      { structure_id: 'EX-DEV-diaphragm', seconds: 12, prompt_zh: '吸氣時橫膈下降，吐氣時回升' },
+      { structure_id: 'EX-DEV-sternum', seconds: 8, prompt_zh: '胸口打開而不用力' },
+      { structure_id: 'EX-DEV-rib-L', seconds: 8, prompt_zh: '肋骨隨呼吸微微開合' },
+      { structure_id: 'EX-DEV-rib-R', seconds: 8, prompt_zh: '另一側也一樣，兩邊平衡' },
+      { structure_id: 'EX-DEV-cranium', seconds: 8, prompt_zh: '頭頂輕輕向天空延伸' },
+      { structure_id: 'EX-DEV-brain', seconds: 10, prompt_zh: '安靜地覺察整個身體' },
+    ],
+  },
+  {
+    id: 'EX-ROUTE-back-awareness',
+    name_zh: '背部覺察',
+    builtin: true,
+    stations: [
+      { structure_id: 'EX-DEV-pelvis', seconds: 8, prompt_zh: '坐骨向下扎根' },
+      { structure_id: 'EX-DEV-erector-spinae-L', seconds: 8, prompt_zh: '左側豎脊肌像溫和的支架' },
+      { structure_id: 'EX-DEV-erector-spinae-R', seconds: 8, prompt_zh: '右側也一樣，兩邊平衡' },
+      { structure_id: 'EX-DEV-vertebral-column', seconds: 12, prompt_zh: '脊柱一節一節向上堆疊' },
+      { structure_id: 'EX-DEV-spinal-cord', seconds: 10, prompt_zh: '神經安靜地傳遞訊息' },
+      { structure_id: 'EX-DEV-tlf-posterior', seconds: 10, prompt_zh: '背側的筋膜像一件外衣' },
+      { structure_id: 'EX-DEV-brainstem', seconds: 8, prompt_zh: '呼吸在這裡自動發生' },
+      { structure_id: 'EX-DEV-brain', seconds: 10, prompt_zh: '整個背部安靜而清醒' },
+    ],
+  },
+];
+
+const DATA_VERSION = 'dev-4';
 
 mkdirSync(modelsDir, { recursive: true });
 mkdirSync(dataDir, { recursive: true });
@@ -708,6 +746,7 @@ const structuresDoc = {
     .map(({ shape, t, ...record }) => {
       const out = { id: record.id, name_zh: record.name_zh ?? '', name_zh_source: record.name_zh_source, name_en: record.name_en, name_la: record.name_la, layer: record.layer, region: record.region, side: record.side, parent_id: record.parent_id ?? null, adjacent_ids: record.adjacent_ids ?? [], mesh: record.mesh, source: record.source };
       if (record.aliases_zh) out.aliases_zh = record.aliases_zh;
+      if (record.motion) out.motion = record.motion; // FR-17 呼吸動畫角色
       return out;
     })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
@@ -733,6 +772,26 @@ const fasciaLinesDoc = {
 };
 writeFileSync(join(dataDir, 'fascia-lines.json'), JSON.stringify(fasciaLinesDoc, null, 2) + '\n');
 console.log(`fascia lines: ${fasciaLinesDoc.lines.length}`);
+
+// 掃描導引路線（FR-16）：內建路線隨資料檔發布（NFR-09：id 只存在資料檔）；
+// 使用者自訂路線存 IndexedDB（schemas/scan-route.schema.json 同形狀）。
+const scanRoutesDoc = {
+  version: DATA_VERSION,
+  routes: [...SCAN_ROUTES].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+};
+{
+  // 交叉自檢：站點結構必須存在於本資料集
+  const ids = new Set(DEV_STRUCTURES.map((s) => s.id));
+  for (const route of SCAN_ROUTES) {
+    for (const st of route.stations) {
+      if (!ids.has(st.structure_id)) {
+        throw new Error(`掃描路線 ${route.id} 站點引用不存在的結構：${st.structure_id}`);
+      }
+    }
+  }
+}
+writeFileSync(join(dataDir, 'scan-routes.json'), JSON.stringify(scanRoutesDoc, null, 2) + '\n');
+console.log(`scan routes: ${scanRoutesDoc.routes.length}`);
 
 // ---------------------------------------------------------------------------
 // PWA 圖示（PNG）：深青底 + 圓相（ensō）環，像素級繪製、無外部相依

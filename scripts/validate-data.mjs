@@ -6,6 +6,7 @@
  *   1. data/structures.json          ↔ schemas/structure.schema.json
  *   2. assets/models/manifest.json   ↔ schemas/manifest.schema.json
  *   3. data/fascia-lines.json        ↔ schemas/fascia-line.schema.json（存在才驗）
+ *      data/scan-routes.json         ↔ schemas/scan-route.schema.json（存在才驗）
  *   4. 交叉一致性：structures.json 的 mesh 檔名必須出現在 manifest；
  *      manifest 的 structure_ids 必須都存在於 structures.json；
  *      id 重複檢查；adjacent_ids / parent_id 參照檢查。
@@ -66,6 +67,16 @@ if (existsSync(join(repoRoot, 'data', 'fascia-lines.json'))) {
   );
 } else {
   console.log('– data/fascia-lines.json 尚未建立（階段 3 產出），跳過');
+}
+let scanRoutesDoc = null;
+if (existsSync(join(repoRoot, 'data', 'scan-routes.json'))) {
+  scanRoutesDoc = validate(
+    'data/scan-routes.json',
+    join(repoRoot, 'data', 'scan-routes.json'),
+    join(repoRoot, 'schemas', 'scan-route.schema.json'),
+  );
+} else {
+  console.log('– data/scan-routes.json 尚未建立（階段 4 產出），跳過');
 }
 
 if (structuresDoc && manifest) {
@@ -149,6 +160,26 @@ if (fasciaLinesDoc && structuresDoc) {
     console.log(
       `✓ ${fasciaLinesDoc.lines.length} 條筋膜線：id 無重複、錨點結構皆存在、逐段實證標註完整`,
     );
+  }
+}
+
+if (scanRoutesDoc && structuresDoc) {
+  console.log('== 掃描路線交叉一致性 ==');
+  const byId = new Set(structuresDoc.structures.map((s) => s.id));
+  let routeBad = 0;
+  const routeIds = new Set();
+  for (const route of scanRoutesDoc.routes) {
+    if (routeIds.has(route.id)) { fail(`掃描路線 id 重複：${route.id}`); routeBad++; }
+    routeIds.add(route.id);
+    for (const st of route.stations) {
+      if (!byId.has(st.structure_id)) {
+        fail(`${route.id} 站點參考不存在的結構：${st.structure_id}`);
+        routeBad++;
+      }
+    }
+  }
+  if (routeBad === 0) {
+    console.log(`✓ ${scanRoutesDoc.routes.length} 條掃描路線：id 無重複、站點結構皆存在`);
   }
 }
 

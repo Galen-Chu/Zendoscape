@@ -47,7 +47,11 @@
           "description": "{glb 檔名}#{節點名稱}",
           "pattern": "^[a-z0-9_]+\\.glb#.+$"
         },
-        "source": { "enum": ["z-anatomy", "bodyparts3d", "open3dmodel", "custom"] }
+        "source": { "enum": ["z-anatomy", "bodyparts3d", "open3dmodel", "custom"] },
+        "motion": {
+          "enum": ["breath-diaphragm", "breath-ribcage"],
+          "description": "呼吸動畫（FR-17）參與角色：橫膈下沉／肋骨上抬擴張；未標記者不參與"
+        }
       }
     }
   }
