@@ -679,7 +679,101 @@ const SCAN_ROUTES = [
   },
 ];
 
-const DATA_VERSION = 'dev-4';
+// 預設姿勢（FR-19）：骨骼擺位＝逐結構「繞樞紐旋轉＋平移」。
+// 語義：finalPos = pivot + R·(orig − pivot) + offset（pivot 為原始座標系關節位置）。
+// 深蹲的股骨 −65.2°／脛骨 +23.3° 由雙連桿 IK 解出（髖下移 34cm 後移 15cm，
+// 踝關節保持原位 → 腳不離地）；寫出前有站點存在性自檢。
+const TORSO_CHAIN = [
+  'EX-DEV-vertebral-column', 'EX-DEV-cervical-vertebrae', 'EX-DEV-cranium', 'EX-DEV-mandible',
+  'EX-DEV-sternocleidomastoid-L', 'EX-DEV-sternocleidomastoid-R', 'EX-DEV-sternum',
+  'EX-DEV-rib-L', 'EX-DEV-rib-R', 'EX-DEV-pectoralis-major-L', 'EX-DEV-pectoralis-major-R',
+  'EX-DEV-rectus-abdominis', 'EX-DEV-external-oblique-L', 'EX-DEV-external-oblique-R',
+  'EX-DEV-erector-spinae-L', 'EX-DEV-erector-spinae-R', 'EX-DEV-diaphragm',
+  'EX-DEV-clavicle-L', 'EX-DEV-clavicle-R', 'EX-DEV-scapula-L', 'EX-DEV-scapula-R',
+  'EX-DEV-deltoid-L', 'EX-DEV-deltoid-R', 'EX-DEV-brachial-plexus-L', 'EX-DEV-brachial-plexus-R',
+  'EX-DEV-spinal-cord', 'EX-DEV-brain', 'EX-DEV-brainstem',
+  'EX-DEV-vagus-nerve-L', 'EX-DEV-vagus-nerve-R',
+  'EX-DEV-tlf-posterior', 'EX-DEV-tlf-middle', 'EX-DEV-tlf-anterior',
+  'EX-DEV-abdominal-fascia', 'EX-DEV-rectus-sheath-L', 'EX-DEV-rectus-sheath-R',
+];
+const ARM_CHAIN = (s) => [
+  `EX-DEV-humerus-${s}`, `EX-DEV-biceps-brachii-${s}`, `EX-DEV-triceps-brachii-${s}`,
+  `EX-DEV-hand-bones-${s}`, `EX-DEV-median-nerve-${s}`,
+];
+const LEG_CHAIN = (s) => [
+  `EX-DEV-femur-${s}`, `EX-DEV-quadriceps-femoris-${s}`, `EX-DEV-hamstrings-${s}`,
+  `EX-DEV-patella-${s}`, `EX-DEV-sciatic-nerve-${s}`, `EX-DEV-femoral-nerve-${s}`,
+];
+const SHANK_CHAIN = (s) => [
+  `EX-DEV-tibia-${s}`, `EX-DEV-gastrocnemius-${s}`, `EX-DEV-tibial-nerve-${s}`,
+];
+const HIP_PIVOT = [0, 0.96, 0];
+const T = (structure_id, pivot, rotate, offset) => ({ structure_id, pivot, rotate, offset });
+
+const POSES = [
+  {
+    id: 'EX-POSE-neutral',
+    name_zh: '站姿',
+    builtin: true,
+    description_zh: '耳、肩、髖、踝成一直線',
+    transforms: [],
+  },
+  {
+    id: 'EX-POSE-arms-overhead',
+    name_zh: '手臂上舉',
+    builtin: true,
+    description_zh: '手臂從肩上延伸，肋骨不外翻',
+    transforms: ['L', 'R'].flatMap((s) =>
+      ARM_CHAIN(s).map((id) => T(id, [s === 'R' ? 0.165 : -0.165, 1.365, 0], [-170, 0, 0], [0, 0, 0])),
+    ),
+  },
+  {
+    id: 'EX-POSE-hip-hinge',
+    name_zh: '髖鉸鏈',
+    builtin: true,
+    description_zh: '髖向後摺，脊柱保持長',
+    transforms: [...TORSO_CHAIN, 'EX-DEV-iliopsoas-L', 'EX-DEV-iliopsoas-R', 'EX-DEV-gluteus-maximus-L', 'EX-DEV-gluteus-maximus-R']
+      .map((id) => T(id, HIP_PIVOT, [45, 0, 0], [0, 0, 0])),
+  },
+  {
+    id: 'EX-POSE-deep-squat',
+    name_zh: '深蹲',
+    builtin: true,
+    description_zh: '髖膝踝三折疊，腳底均勻踩地',
+    transforms: [
+      // 軀幹鏈：前傾 12°，跟隨骨盆下移 34cm、後移 15cm
+      ...TORSO_CHAIN.map((id) => T(id, HIP_PIVOT, [12, 0, 0], [0, -0.34, -0.15])),
+      // 手臂前平舉（肩樞紐隨軀幹變換後的位置差）
+      ...['L', 'R'].flatMap((s) =>
+        ARM_CHAIN(s).map((id) =>
+          T(id, [s === 'R' ? 0.165 : -0.165, 1.365, 0], [-80, 0, 0], [0, -0.349, -0.066]),
+        ),
+      ),
+      // 髖區肌肉：僅跟隨骨盆平移
+      ...['EX-DEV-iliopsoas-L', 'EX-DEV-iliopsoas-R', 'EX-DEV-gluteus-maximus-L', 'EX-DEV-gluteus-maximus-R']
+        .map((id) => T(id, HIP_PIVOT, [0, 0, 0], [0, -0.34, -0.15])),
+      // 大腿鏈：繞髖 −65.2°（膝前移上抬）＋骨盆位移
+      ...['L', 'R'].flatMap((s) =>
+        LEG_CHAIN(s).map((id) =>
+          T(id, [s === 'R' ? 0.09 : -0.09, 0.96, 0], [-65.2, 0, 0], [0, -0.34, -0.15]),
+        ),
+      ),
+      // 小腿鏈：繞膝 +23.3°＋補償平移（踝保持在原位，腳不離地）
+      ...['L', 'R'].flatMap((s) => {
+        const x = s === 'R' ? 0.085 : -0.085;
+        const sx = s === 'R' ? 0.005 : -0.005;
+        return [
+          ...SHANK_CHAIN(s).map((id) => T(id, [x, 0.495, 0], [23.3, 0, 0], [sx, -0.0263, 0.1766])),
+          T(`EX-DEV-fibula-${s}`, [s === 'R' ? 0.115 : -0.115, 0.495, 0], [23.3, 0, 0],
+            [s === 'R' ? 0.025 : -0.025, -0.0263, 0.1766]),
+        ];
+      }),
+      // 足骨不動（踩地）
+    ],
+  },
+];
+
+const DATA_VERSION = 'dev-5';
 
 mkdirSync(modelsDir, { recursive: true });
 mkdirSync(dataDir, { recursive: true });
@@ -792,6 +886,25 @@ const scanRoutesDoc = {
 }
 writeFileSync(join(dataDir, 'scan-routes.json'), JSON.stringify(scanRoutesDoc, null, 2) + '\n');
 console.log(`scan routes: ${scanRoutesDoc.routes.length}`);
+
+// 姿勢資料檔（FR-19）：寫出前自檢（結構存在、每姿勢 id 不重複）
+{
+  const ids = new Set(DEV_STRUCTURES.map((s) => s.id));
+  const poseIds = new Set();
+  for (const pose of POSES) {
+    if (poseIds.has(pose.id)) throw new Error(`姿勢 id 重複：${pose.id}`);
+    poseIds.add(pose.id);
+    for (const tr of pose.transforms) {
+      if (!ids.has(tr.structure_id)) {
+        throw new Error(`姿勢 ${pose.id} 引用不存在的結構：${tr.structure_id}`);
+      }
+    }
+  }
+  if (POSES.length < 3) throw new Error(`姿勢數 ${POSES.length} < 3（FR-19 至少 3 個）`);
+}
+const posesDoc = { version: DATA_VERSION, poses: [...POSES] };
+writeFileSync(join(dataDir, 'poses.json'), JSON.stringify(posesDoc, null, 2) + '\n');
+console.log(`poses: ${posesDoc.poses.length}`);
 
 // ---------------------------------------------------------------------------
 // PWA 圖示（PNG）：深青底 + 圓相（ensō）環，像素級繪製、無外部相依

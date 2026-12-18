@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zendoscape.local/schemas/pose.schema.json",
+  "title": "Zendoscape poses.json",
+  "description": "預設姿勢（FR-19）：骨骼擺位＝逐結構「繞樞紐旋轉＋平移」。模型幾何為世界座標烘焙，故姿勢以原座標系的關節樞紐表示；換姿勢時網頁端補間過渡。",
+  "type": "object",
+  "required": ["version", "poses"],
+  "properties": {
+    "version": { "type": "string" },
+    "poses": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/pose" }
+    }
+  },
+  "$defs": {
+    "pose": {
+      "type": "object",
+      "required": ["id", "name_zh", "transforms"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(EX-POSE|user)-[a-z0-9-]+$"
+        },
+        "name_zh": { "type": "string", "minLength": 1 },
+        "builtin": { "type": "boolean" },
+        "description_zh": { "type": "string", "description": "姿勢要領（意象提示）" },
+        "transforms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transform" },
+          "description": "空陣列＝中立站姿（全部回到原位）"
+        }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "required": ["structure_id", "pivot", "rotate", "offset"],
+      "additionalProperties": false,
+      "properties": {
+        "structure_id": { "type": "string" },
+        "pivot": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "旋轉樞紐（原始座標系的關節位置，公尺）"
+        },
+        "rotate": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "歐拉角 XYZ（度）"
+        },
+        "offset": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "旋轉後的整體平移（公尺）"
+        }
+      }
+    }
+  }
+}

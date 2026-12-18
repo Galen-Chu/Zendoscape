@@ -78,6 +78,16 @@ if (existsSync(join(repoRoot, 'data', 'scan-routes.json'))) {
 } else {
   console.log('– data/scan-routes.json 尚未建立（階段 4 產出），跳過');
 }
+let posesDoc = null;
+if (existsSync(join(repoRoot, 'data', 'poses.json'))) {
+  posesDoc = validate(
+    'data/poses.json',
+    join(repoRoot, 'data', 'poses.json'),
+    join(repoRoot, 'schemas', 'pose.schema.json'),
+  );
+} else {
+  console.log('– data/poses.json 尚未建立（階段 5 產出），跳過');
+}
 
 if (structuresDoc && manifest) {
   console.log('== 交叉一致性 ==');
@@ -180,6 +190,40 @@ if (scanRoutesDoc && structuresDoc) {
   }
   if (routeBad === 0) {
     console.log(`✓ ${scanRoutesDoc.routes.length} 條掃描路線：id 無重複、站點結構皆存在`);
+  }
+}
+
+if (posesDoc && structuresDoc) {
+  console.log('== 姿勢交叉一致性 ==');
+  const byId = new Set(structuresDoc.structures.map((s) => s.id));
+  let poseBad = 0;
+  const poseIds = new Set();
+  for (const pose of posesDoc.poses) {
+    if (poseIds.has(pose.id)) { fail(`姿勢 id 重複：${pose.id}`); poseBad++; }
+    poseIds.add(pose.id);
+    const seen = new Set();
+    for (const tr of pose.transforms) {
+      if (!byId.has(tr.structure_id)) {
+        fail(`${pose.id} 引用不存在的結構：${tr.structure_id}`);
+        poseBad++;
+      }
+      if (seen.has(tr.structure_id)) {
+        fail(`${pose.id} 重複列出結構：${tr.structure_id}`);
+        poseBad++;
+      }
+      seen.add(tr.structure_id);
+      if (tr.pivot.length !== 3 || tr.pivot.some((v) => !Number.isFinite(v))) {
+        fail(`${pose.id} 的 ${tr.structure_id} pivot 非有限值`);
+        poseBad++;
+      }
+    }
+  }
+  if (posesDoc.poses.length < 3) {
+    fail(`姿勢數 ${posesDoc.poses.length} < 3（FR-19）`);
+    poseBad++;
+  }
+  if (poseBad === 0) {
+    console.log(`✓ ${posesDoc.poses.length} 個姿勢：id 無重複、結構皆存在、樞紐有限`);
   }
 }
 

@@ -1,0 +1,2196 @@
+{
+  "version": "dev-5",
+  "poses": [
+    {
+      "id": "EX-POSE-neutral",
+      "name_zh": "站姿",
+      "builtin": true,
+      "description_zh": "耳、肩、髖、踝成一直線",
+      "transforms": []
+    },
+    {
+      "id": "EX-POSE-arms-overhead",
+      "name_zh": "手臂上舉",
+      "builtin": true,
+      "description_zh": "手臂從肩上延伸，肋骨不外翻",
+      "transforms": [
+        {
+          "structure_id": "EX-DEV-humerus-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-biceps-brachii-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-triceps-brachii-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hand-bones-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-median-nerve-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-humerus-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-biceps-brachii-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-triceps-brachii-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hand-bones-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-median-nerve-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -170,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-POSE-hip-hinge",
+      "name_zh": "髖鉸鏈",
+      "builtin": true,
+      "description_zh": "髖向後摺，脊柱保持長",
+      "transforms": [
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-cervical-vertebrae",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-cranium",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-mandible",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternocleidomastoid-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternocleidomastoid-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternum",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rib-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rib-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-pectoralis-major-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-pectoralis-major-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-diaphragm",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-clavicle-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-clavicle-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-scapula-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-scapula-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-deltoid-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-deltoid-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brachial-plexus-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brachial-plexus-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-spinal-cord",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brain",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brainstem",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-vagus-nerve-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-vagus-nerve-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-posterior",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-middle",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-anterior",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-abdominal-fascia",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-sheath-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-sheath-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-iliopsoas-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-iliopsoas-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            45,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-POSE-deep-squat",
+      "name_zh": "深蹲",
+      "builtin": true,
+      "description_zh": "髖膝踝三折疊，腳底均勻踩地",
+      "transforms": [
+        {
+          "structure_id": "EX-DEV-vertebral-column",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-cervical-vertebrae",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-cranium",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-mandible",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternocleidomastoid-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternocleidomastoid-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sternum",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rib-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rib-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-pectoralis-major-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-pectoralis-major-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-abdominis",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-external-oblique-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-erector-spinae-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-diaphragm",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-clavicle-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-clavicle-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-scapula-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-scapula-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-deltoid-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-deltoid-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brachial-plexus-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brachial-plexus-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-spinal-cord",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brain",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-brainstem",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-vagus-nerve-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-vagus-nerve-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-posterior",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-middle",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tlf-anterior",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-abdominal-fascia",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-sheath-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-rectus-sheath-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            12,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-humerus-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-biceps-brachii-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-triceps-brachii-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hand-bones-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-median-nerve-L",
+          "pivot": [
+            -0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-humerus-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-biceps-brachii-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-triceps-brachii-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hand-bones-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-median-nerve-R",
+          "pivot": [
+            0.165,
+            1.365,
+            0
+          ],
+          "rotate": [
+            -80,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.349,
+            -0.066
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-iliopsoas-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-iliopsoas-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-L",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gluteus-maximus-R",
+          "pivot": [
+            0,
+            0.96,
+            0
+          ],
+          "rotate": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-femur-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-quadriceps-femoris-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hamstrings-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-patella-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sciatic-nerve-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-femoral-nerve-L",
+          "pivot": [
+            -0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-femur-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-quadriceps-femoris-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-hamstrings-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-patella-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-sciatic-nerve-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-femoral-nerve-R",
+          "pivot": [
+            0.09,
+            0.96,
+            0
+          ],
+          "rotate": [
+            -65.2,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -0.34,
+            -0.15
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tibia-L",
+          "pivot": [
+            -0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            -0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gastrocnemius-L",
+          "pivot": [
+            -0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            -0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tibial-nerve-L",
+          "pivot": [
+            -0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            -0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-fibula-L",
+          "pivot": [
+            -0.115,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            -0.025,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tibia-R",
+          "pivot": [
+            0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-gastrocnemius-R",
+          "pivot": [
+            0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-tibial-nerve-R",
+          "pivot": [
+            0.085,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            0.005,
+            -0.0263,
+            0.1766
+          ]
+        },
+        {
+          "structure_id": "EX-DEV-fibula-R",
+          "pivot": [
+            0.115,
+            0.495,
+            0
+          ],
+          "rotate": [
+            23.3,
+            0,
+            0
+          ],
+          "offset": [
+            0.025,
+            -0.0263,
+            0.1766
+          ]
+        }
+      ]
+    }
+  ]
+}
