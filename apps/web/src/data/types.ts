@@ -25,6 +25,8 @@ export interface Structure {
   adjacent_ids?: string[];
   mesh: string;
   source?: 'z-anatomy' | 'bodyparts3d' | 'open3dmodel' | 'custom';
+  /** 呼吸動畫（FR-17）角色；未標記者不參與 */
+  motion?: 'breath-diaphragm' | 'breath-ribcage';
 }
 
 export interface StructuresDoc {
@@ -110,4 +112,45 @@ export interface FasciaLine {
 export interface FasciaLinesDoc {
   version: string;
   lines: FasciaLine[];
+}
+
+/** 掃描導引（FR-16）：對應 schemas/scan-route.schema.json；自訂路線存 IndexedDB，同形狀 */
+export interface ScanStation {
+  structure_id: string;
+  seconds: number;
+  prompt_zh: string;
+}
+
+export interface ScanRoute {
+  id: string;
+  name_zh: string;
+  builtin?: boolean;
+  stations: ScanStation[];
+}
+
+export interface ScanRoutesDoc {
+  version: string;
+  routes: ScanRoute[];
+}
+
+/** 收藏視角（FR-15）：部位（聚焦結構）＋各層透明度＋鏡頭位置 */
+export interface SavedView {
+  id: string;
+  name: string;
+  createdAt: string;
+  layerVisible: Record<UiLayer, boolean>;
+  layerOpacity: Record<UiLayer, number>;
+  xrayEnabled: boolean;
+  sideFilter: SideFilter;
+  structureId: string | null;
+  camera: { position: [number, number, number]; target: [number, number, number] };
+}
+
+/** 結構筆記（FR-22） */
+export interface StructureNote {
+  id: string;
+  structureId: string;
+  date: string;
+  content: string;
+  tags: string[];
 }

@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useViewerStore } from '../state/viewerStore';
 import { VIEW_DIRECTIONS } from './constants';
+import { registerCameraHandle } from './cameraBridge';
 
 function easeInOutCubic(k: number): number {
   return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -28,6 +29,12 @@ export function CameraRig() {
   const tweenRef = useRef<Tween | null>(null);
   const lastNonce = useRef(0);
 
+  // FR-15：UI 讀取目前鏡頭（收藏視角）經由 cameraBridge
+  useEffect(() => {
+    registerCameraHandle(camera, controls);
+    return () => registerCameraHandle(null, null);
+  }, [camera, controls]);
+
   useEffect(() => {
     if (!cameraCmd || cameraCmd.nonce === lastNonce.current) return;
     lastNonce.current = cameraCmd.nonce;
@@ -43,6 +50,11 @@ export function CameraRig() {
         .clone()
         .addScaledVector(VIEW_DIRECTIONS[cameraCmd.view] ?? VIEW_DIRECTIONS.front, distance);
       durationMs = 450;
+    } else if (cameraCmd.kind === 'restore') {
+      // FR-15 還原收藏視角（也可能是第一人稱結束）
+      toTarget = new THREE.Vector3(...cameraCmd.target);
+      toPos = new THREE.Vector3(...cameraCmd.position);
+      durationMs = 600;
     } else {
       toTarget = new THREE.Vector3(...cameraCmd.target);
       const dir = camera.position.clone().sub(currentTarget);

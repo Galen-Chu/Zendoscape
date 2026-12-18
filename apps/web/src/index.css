@@ -1094,3 +1094,531 @@ input[type='range']::-moz-range-thumb {
     bottom: 10px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 意象訓練（階段 4）：底部訓練列、浮窗、掃描疊層、筆記
+ * --------------------------------------------------------------------------- */
+
+.bottombar-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.trainbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.train-pop {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 280px;
+  max-width: min(420px, calc(100vw - 24px));
+  max-height: min(60vh, 480px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  z-index: 40;
+}
+
+.train-pop-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.train-pop-hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.train-pop-hint.warn {
+  color: var(--warn);
+}
+
+.train-empty {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+/* 收藏視角 */
+.view-save-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.view-save-row input,
+.route-new-row input,
+.station-add input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.view-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.view-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.view-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-name:hover {
+  background: rgba(95, 184, 165, 0.12);
+}
+
+.view-rename-input,
+.route-rename-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+/* 掃描路線 */
+.route-panel {
+  min-width: 340px;
+}
+
+.route-group {
+  margin-bottom: 10px;
+}
+
+.route-group-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.route-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.route-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.route-row-active {
+  background: rgba(95, 184, 165, 0.12);
+  border-radius: 6px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+}
+
+.route-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-name:hover {
+  background: rgba(95, 184, 165, 0.12);
+}
+
+.route-meta {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.route-new-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.route-editor {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.route-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.station-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.station-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.station-index {
+  font-size: 12px;
+  color: var(--muted);
+  width: 16px;
+  text-align: right;
+}
+
+.station-name {
+  min-width: 88px;
+  font-size: 13px;
+}
+
+.station-seconds {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.station-seconds input {
+  width: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 3px 4px;
+  font-size: 12px;
+}
+
+.station-prompt {
+  flex: 1;
+  min-width: 120px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.station-add {
+  position: relative;
+  margin-top: 6px;
+}
+
+.station-add-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 4px;
+  z-index: 5;
+}
+
+.station-add-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.station-add-results button:hover {
+  background: rgba(95, 184, 165, 0.12);
+}
+
+.route-play-big {
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* 語音／呼吸設定 */
+.train-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.train-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.train-slider-row input[type='range'] {
+  flex: 1;
+}
+
+.train-slider-value {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 44px;
+  text-align: right;
+}
+
+/* 掃描播放疊層 */
+.scan-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 24px));
+  background: rgba(12, 22, 28, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--text);
+  z-index: 30;
+  backdrop-filter: blur(4px);
+}
+
+.scan-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scan-timer {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-name {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+
+.scan-prompt {
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.scan-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.scan-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s linear;
+}
+
+.scan-controls {
+  display: flex;
+  gap: 6px;
+}
+
+/* 筆記 */
+.notes-panel {
+  min-width: 320px;
+}
+
+.notes-target {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.notes-target-label {
+  color: var(--muted);
+}
+
+.notes-target-name {
+  font-weight: 600;
+}
+
+.note-add textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.note-add-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.note-add-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.note-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.note-date {
+  color: var(--muted);
+}
+
+.note-tag {
+  color: var(--accent);
+}
+
+.note-head .icon-btn {
+  margin-left: auto;
+}
+
+.note-content {
+  margin: 4px 0 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.note-io {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.note-file-input {
+  display: none;
+}
+
+.note-io-message {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+/* 資訊面板的筆記摘要（FR-22） */
+.note-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.note-summary-count {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.note-summary-latest {
+  color: var(--muted);
+  flex: 1;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-indicator {
+  border-color: var(--accent);
+}

@@ -108,6 +108,27 @@ function LineInfoCard() {
   );
 }
 
+/** FR-22：選中結構的筆記數＋最新一則（完整編輯在底部筆記面板） */
+function NoteSummary({ structureId }: { structureId: string }) {
+  const notes = useViewerStore(useShallow((s) => s.notes.filter((n) => n.structureId === structureId)));
+  const setNotesPanelOpen = useViewerStore((s) => s.setNotesPanelOpen);
+  const t = zhTW.training.notes;
+  const latest = notes[0];
+  return (
+    <div className="note-summary">
+      <span className="note-summary-count">{t.count(notes.length)}</span>
+      {latest && (
+        <span className="note-summary-latest">
+          {t.latestLabel}：{latest.content}
+        </span>
+      )}
+      <button type="button" className="chip" onClick={() => setNotesPanelOpen(true)}>
+        {t.button}
+      </button>
+    </div>
+  );
+}
+
 export function InfoPanel() {
   const { selected, mode, selectedLineId } = useViewerStore(
     useShallow((s) => ({
@@ -174,6 +195,7 @@ export function InfoPanel() {
       {selected.name_zh_source === 'manual' && (
         <p className="manual-note">{zhTW.info.sourceManual}</p>
       )}
+      <NoteSummary structureId={selected.id} />
       <footer className="mode-buttons">
         <button
           type="button"

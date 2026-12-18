@@ -8,6 +8,8 @@ import { LayerControls } from '../ui/LayerControls';
 import { ClipPanel } from '../ui/ClipPanel';
 import { FasciaLinePanel } from '../ui/FasciaLinePanel';
 import { AboutPanel } from '../ui/AboutPanel';
+import { TrainingBar } from '../ui/TrainingBar';
+import { ScanPlayer } from '../ui/ScanPlayer';
 import { zhTW } from '../i18n/zh-TW';
 
 export default function App() {
@@ -17,6 +19,8 @@ export default function App() {
   const manifest = useViewerStore((s) => s.manifest);
   const clearSelection = useViewerStore((s) => s.clearSelection);
   const mode = useViewerStore((s) => s.mode);
+  const firstPerson = useViewerStore((s) => s.firstPerson);
+  const setFirstPerson = useViewerStore((s) => s.setFirstPerson);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [drawer, setDrawer] = useState<'none' | 'regions' | 'layers'>('none');
 
@@ -24,14 +28,19 @@ export default function App() {
     void init();
   }, [init]);
 
-  // Esc：解除聚焦／隔離（FR-06）
+  // Esc：解除聚焦／隔離（FR-06）、退出第一人稱（FR-18）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') clearSelection();
+      if (e.key !== 'Escape') return;
+      if (useViewerStore.getState().firstPerson) {
+        setFirstPerson(false);
+        return;
+      }
+      clearSelection();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [clearSelection]);
+  }, [clearSelection, setFirstPerson]);
 
   const isDevData = !!manifest?.version.startsWith('dev');
 
@@ -51,6 +60,10 @@ export default function App() {
             <span className="mode-exit">{zhTW.modes.exit}</span>
           </div>
         )}
+        {firstPerson && (
+          <div className="mode-indicator fp-indicator">{zhTW.training.fp.indicator}</div>
+        )}
+        <ScanPlayer />
       </main>
 
       <aside className="panel panel-right" aria-label={zhTW.layers.opacity}>
@@ -70,6 +83,7 @@ export default function App() {
               {zhTW.modes.exit}
             </button>
           )}
+          <TrainingBar />
         </div>
         <div className="bottombar-actions">
           <button

@@ -6,6 +6,8 @@ import { useViewerStore } from '../state/viewerStore';
 import { ModelFile } from './ModelFile';
 import { FasciaLines } from './FasciaLines';
 import { CameraRig } from './CameraRig';
+import { Breath } from './Breath';
+import { FirstPerson } from './FirstPerson';
 import { ScenePointerContext, type ScenePointerState } from './sceneEvents';
 import { applyClipState } from './clipping';
 import { ViewButtons } from '../ui/ViewButtons';
@@ -52,6 +54,7 @@ class ModelErrorBoundary extends Component<
 export function Viewer() {
   const requestedFiles = useViewerStore((s) => s.requestedFiles);
   const loading = useViewerStore((s) => s.loading);
+  const firstPerson = useViewerStore((s) => s.firstPerson);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const downAtRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -94,6 +97,7 @@ export function Viewer() {
           </Suspense>
           <OrbitControls
             makeDefault
+            enabled={!firstPerson}
             enableDamping
             dampingFactor={0.12}
             minDistance={0.35}
@@ -105,6 +109,8 @@ export function Viewer() {
           />
           <FasciaLines />
           <CameraRig />
+          <Breath />
+          <FirstPerson />
           <ClipSync />
         </ScenePointerContext.Provider>
       </Canvas>

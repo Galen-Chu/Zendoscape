@@ -8,6 +8,7 @@ import { appearanceOf, type VisibilityInput } from '../data/visibility';
 import { LAYER_RENDER_ORDER, type Box3Like } from '../data/types';
 import { useViewerStore } from '../state/viewerStore';
 import { makeLayerMaterial, MODEL_BASE_URL, setMaterialXRay } from './constants';
+import { registerBreathObject, unregisterBreathObject } from './breathMotion';
 import { PICK_TOLERANCE_PX, useScenePointer } from './sceneEvents';
 
 // Draco 解碼器放在本機（vite 插件由 three 套件複製），離線可用（NFR-05）。
@@ -25,6 +26,7 @@ export function ModelFile({ path }: { path: string }) {
   useEffect(() => {
     gltf.scene.updateMatrixWorld(true);
     const boxes: Array<[string, Box3Like]> = [];
+    const breathIds: string[] = [];
     gltf.scene.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh || !mesh.name) return;
@@ -33,10 +35,18 @@ export function ModelFile({ path }: { path: string }) {
       mesh.material = makeLayerMaterial(structure.layer);
       const worldBox = new THREE.Box3().setFromObject(mesh);
       boxes.push([mesh.name, box3ToSphere(worldBox)]);
+      // FR-17：呼吸動畫角色登錄（橫膈／肋骨；資料驅動，無 id 寫死）
+      if (structure.motion) {
+        registerBreathObject(structure.id, structure.motion, mesh);
+        breathIds.push(structure.id);
+      }
     });
     const store = useViewerStore.getState();
     for (const [id, box] of boxes) store.setBox(id, box);
     store.markFileLoaded(path);
+    return () => {
+      for (const id of breathIds) unregisterBreathObject(id);
+    };
   }, [gltf, path]);
 
   // 顯示狀態：訂閱相關切片，變更時直接套用到 mesh（不經過 React 重繪每個節點）
